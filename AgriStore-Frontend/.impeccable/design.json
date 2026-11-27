@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-19T06:13:14.989Z",
+  "title": "Design System: AgriStore",
+  "extensions": {
+    "colorMeta": {
+      "forest": {
+        "role": "primary",
+        "displayName": "Forest",
+        "tonalRamp": [
+          "oklch(15.0% 0.0898 155.39)",
+          "oklch(26.4% 0.0898 155.39)",
+          "oklch(37.9% 0.0898 155.39)",
+          "oklch(49.3% 0.0898 155.39)",
+          "oklch(60.7% 0.0898 155.39)",
+          "oklch(72.1% 0.0898 155.39)",
+          "oklch(83.6% 0.0898 155.39)",
+          "oklch(95.0% 0.0898 155.39)"
+        ]
+      },
+      "green": {
+        "role": "primary",
+        "displayName": "Green",
+        "tonalRamp": [
+          "oklch(15.0% 0.1553 142.02)",
+          "oklch(26.4% 0.1553 142.02)",
+          "oklch(37.9% 0.1553 142.02)",
+          "oklch(49.3% 0.1553 142.02)",
+          "oklch(60.7% 0.1553 142.02)",
+          "oklch(72.1% 0.1553 142.02)",
+          "oklch(83.6% 0.1553 142.02)",
+          "oklch(95.0% 0.1553 142.02)"
+        ]
+      },
+      "leaf": {
+        "role": "primary",
+        "displayName": "Leaf",
+        "tonalRamp": [
+          "oklch(15.0% 0.1729 130.53)",
+          "oklch(26.4% 0.1729 130.53)",
+          "oklch(37.9% 0.1729 130.53)",
+          "oklch(49.3% 0.1729 130.53)",
+          "oklch(60.7% 0.1729 130.53)",
+          "oklch(72.1% 0.1729 130.53)",
+          "oklch(83.6% 0.1729 130.53)",
+          "oklch(95.0% 0.1729 130.53)"
+        ]
+      },
+      "yellow": {
+        "role": "secondary",
+        "displayName": "Yellow",
+        "tonalRamp": [
+          "oklch(15.0% 0.1768 91.20)",
+          "oklch(26.4% 0.1768 91.20)",
+          "oklch(37.9% 0.1768 91.20)",
+          "oklch(49.3% 0.1768 91.20)",
+          "oklch(60.7% 0.1768 91.20)",
+          "oklch(72.1% 0.1768 91.20)",
+          "oklch(83.6% 0.1768 91.20)",
+          "oklch(95.0% 0.1768 91.20)"
+        ]
+      },
+      "orange": {
+        "role": "secondary",
+        "displayName": "Orange",
+        "tonalRamp": [
+          "oklch(15.0% 0.1890 50.94)",
+          "oklch(26.4% 0.1890 50.94)",
+          "oklch(37.9% 0.1890 50.94)",
+          "oklch(49.3% 0.1890 50.94)",
+          "oklch(60.7% 0.1890 50.94)",
+          "oklch(72.1% 0.1890 50.94)",
+          "oklch(83.6% 0.1890 50.94)",
+          "oklch(95.0% 0.1890 50.94)"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "tonalRamp": [
+          "oklch(15.0% 0.0080 98.88)",
+          "oklch(26.4% 0.0080 98.88)",
+          "oklch(37.9% 0.0080 98.88)",
+          "oklch(49.3% 0.0080 98.88)",
+          "oklch(60.7% 0.0080 98.88)",
+          "oklch(72.1% 0.0080 98.88)",
+          "oklch(83.6% 0.0080 98.88)",
+          "oklch(95.0% 0.0080 98.88)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Border",
+        "tonalRamp": [
+          "oklch(15.0% 0.0137 120.29)",
+          "oklch(26.4% 0.0137 120.29)",
+          "oklch(37.9% 0.0137 120.29)",
+          "oklch(49.3% 0.0137 120.29)",
+          "oklch(60.7% 0.0137 120.29)",
+          "oklch(72.1% 0.0137 120.29)",
+          "oklch(83.6% 0.0137 120.29)",
+          "oklch(95.0% 0.0137 120.29)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": [
+          "oklch(15.0% 0.0156 141.74)",
+          "oklch(26.4% 0.0156 141.74)",
+          "oklch(37.9% 0.0156 141.74)",
+          "oklch(49.3% 0.0156 141.74)",
+          "oklch(60.7% 0.0156 141.74)",
+          "oklch(72.1% 0.0156 141.74)",
+          "oklch(83.6% 0.0156 141.74)",
+          "oklch(95.0% 0.0156 141.74)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15.0% 0.0166 160.14)",
+          "oklch(26.4% 0.0166 160.14)",
+          "oklch(37.9% 0.0166 160.14)",
+          "oklch(49.3% 0.0166 160.14)",
+          "oklch(60.7% 0.0166 160.14)",
+          "oklch(72.1% 0.0166 160.14)",
+          "oklch(83.6% 0.0166 160.14)",
+          "oklch(95.0% 0.0166 160.14)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "tonalRamp": [
+          "oklch(15.0% 0.0000 0.00)",
+          "oklch(26.4% 0.0000 0.00)",
+          "oklch(37.9% 0.0000 0.00)",
+          "oklch(49.3% 0.0000 0.00)",
+          "oklch(60.7% 0.0000 0.00)",
+          "oklch(72.1% 0.0000 0.00)",
+          "oklch(83.6% 0.0000 0.00)",
+          "oklch(95.0% 0.0000 0.00)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Page headline",
+        "purpose": "Default HTML h1; individual pages override."
+      },
+      "title": {
+        "displayName": "Section title",
+        "purpose": "Default HTML h2 and reusable section headings."
+      },
+      "subtitle": {
+        "displayName": "Subheading",
+        "purpose": "Default HTML h3."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Root font size; paragraph line height."
+      },
+      "label": {
+        "displayName": "Small label",
+        "purpose": "Small metadata and utility copy."
+      },
+      "badge": {
+        "displayName": "Product badge",
+        "purpose": "Compact capsule status labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "search",
+        "value": "0 1px 3px #00400012",
+        "purpose": "Subtle header-search separation."
+      },
+      {
+        "name": "dropdown",
+        "value": "0 10px 25px #052e1730",
+        "purpose": "Category dropdown."
+      },
+      {
+        "name": "location",
+        "value": "0 12px 32px #002c2029",
+        "purpose": "Location popover."
+      },
+      {
+        "name": "toast",
+        "value": "0 8px 30px #0003",
+        "purpose": "Temporary feedback."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-state",
+        "value": "background 0.15s ease, color 0.15s ease, filter 0.15s ease",
+        "purpose": "Controls inside prefers-reduced-motion: no-preference."
+      },
+      {
+        "name": "progress",
+        "value": "width 0.35s ease-out",
+        "purpose": "Progress indicator inside the no-preference motion query."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide-desktop-min",
+        "value": "1800px"
+      },
+      {
+        "name": "desktop-max",
+        "value": "1450px"
+      },
+      {
+        "name": "compact-desktop-max",
+        "value": "1150px"
+      },
+      {
+        "name": "mobile-max",
+        "value": "800px"
+      },
+      {
+        "name": "small-mobile-max",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Green button",
+      "kind": "button",
+      "refersTo": "button-green",
+      "description": "Implemented rounded action variant; compact catalogue overrides are separate.",
+      "html": "<button class=\"ds-control\">Add to Cart</button>",
+      "css": ".ds-control{font-family:Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;padding:10px 17px;font-size:14px;font-weight:700;line-height:1.15;min-height:37px;cursor:pointer}.ds-control:hover{filter:brightness(.96)}.ds-control:disabled{cursor:not-allowed;opacity:.5}.ds-control:focus-visible{outline:3px solid #ecac00;outline-offset:3px}@media(prefers-reduced-motion:no-preference){.ds-control{transition:background .15s ease,color .15s ease,filter .15s ease}}.ds-control{background:linear-gradient(#178200,#005100);color:#fff}.ds-control:hover{background:#005d08;color:#fff}"
+    },
+    {
+      "name": "Orange button",
+      "kind": "button",
+      "refersTo": "button-orange",
+      "description": "Implemented rounded action variant; compact catalogue overrides are separate.",
+      "html": "<button class=\"ds-control\">Buy Now</button>",
+      "css": ".ds-control{font-family:Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;padding:10px 17px;font-size:14px;font-weight:700;line-height:1.15;min-height:37px;cursor:pointer}.ds-control:hover{filter:brightness(.96)}.ds-control:disabled{cursor:not-allowed;opacity:.5}.ds-control:focus-visible{outline:3px solid #ecac00;outline-offset:3px}@media(prefers-reduced-motion:no-preference){.ds-control{transition:background .15s ease,color .15s ease,filter .15s ease}}.ds-control{background:linear-gradient(#ff9709,#ff6400);color:#fff}"
+    },
+    {
+      "name": "Yellow button",
+      "kind": "button",
+      "refersTo": "button-yellow",
+      "description": "Implemented rounded action variant; compact catalogue overrides are separate.",
+      "html": "<button class=\"ds-control\">Explore</button>",
+      "css": ".ds-control{font-family:Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;padding:10px 17px;font-size:14px;font-weight:700;line-height:1.15;min-height:37px;cursor:pointer}.ds-control:hover{filter:brightness(.96)}.ds-control:disabled{cursor:not-allowed;opacity:.5}.ds-control:focus-visible{outline:3px solid #ecac00;outline-offset:3px}@media(prefers-reduced-motion:no-preference){.ds-control{transition:background .15s ease,color .15s ease,filter .15s ease}}.ds-control{background:var(--yellow,#ffce08);color:#102800}"
+    },
+    {
+      "name": "Outlined button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Implemented rounded action variant; compact catalogue overrides are separate.",
+      "html": "<button class=\"ds-control\">Compare Now</button>",
+      "css": ".ds-control{font-family:Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;padding:10px 17px;font-size:14px;font-weight:700;line-height:1.15;min-height:37px;cursor:pointer}.ds-control:hover{filter:brightness(.96)}.ds-control:disabled{cursor:not-allowed;opacity:.5}.ds-control:focus-visible{outline:3px solid #ecac00;outline-offset:3px}@media(prefers-reduced-motion:no-preference){.ds-control{transition:background .15s ease,color .15s ease,filter .15s ease}}.ds-control{border:1px solid #72a351;background:#fff;color:#064e0a}"
+    },
+    {
+      "name": "Labelled field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Standalone labelled field from the base form language.",
+      "html": "<label class=\"ds-field\">Farm name<input class=\"ds-field-input\" placeholder=\"Enter farm name\"></label>",
+      "css": ".ds-field{display:block;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:600;color:#101914}.ds-field-input{display:block;margin-top:6px;width:100%;min-width:0;border:1px solid #cad8c1;border-radius:8px;background:#fff;padding:9px 11px;color:#172018;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:400;caret-color:var(--green,#086c00)}.ds-field-input:focus-visible{outline:3px solid #ecac00;outline-offset:3px}"
+    },
+    {
+      "name": "Header navigation",
+      "kind": "nav",
+      "description": "Desktop active pill and orange offer link, isolated from the full layered header.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Store\"><a class=\"ds-active\" href=\"#home\" aria-current=\"page\">Home</a><a href=\"#shop\">Shop</a><a href=\"#crops\">Crop Solutions</a><a class=\"ds-offer\" href=\"#offers\">Offers</a></nav>",
+      "css": ".ds-nav{font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;gap:30px;font-size:13px;font-weight:700;flex-wrap:wrap}.ds-nav a{color:#101914;text-decoration:none;white-space:nowrap}.ds-nav a:hover{color:var(--green,#086c00)}.ds-nav .ds-active{background:#dff0b6;color:#064f10;border-radius:20px;padding:7px 13px}.ds-nav .ds-offer{background:linear-gradient(#ff9b0a,#fb6b00);padding:7px 15px;border-radius:20px;color:#fff}.ds-nav .ds-offer:hover{color:#fff}.ds-nav a:focus-visible{outline:3px solid #ecac00;outline-offset:3px}"
+    },
+    {
+      "name": "Product badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Noninteractive status capsule used over product artwork.",
+      "html": "<span class=\"ds-badge\">Best Seller</span>",
+      "css": ".ds-badge{font-family:Arial,Helvetica,sans-serif;display:inline-block;background:linear-gradient(#64a60b,#186c00);color:#fff;font-size:10px;font-weight:700;padding:5px 10px;border-radius:20px;line-height:1}"
+    },
+    {
+      "name": "Product card content",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Editable lower product-card composition; full application adds raster product artwork above it.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-content\"><a class=\"ds-product-title\" href=\"#product\">Spider 500 SC<br>Crop protection</a><p class=\"ds-rating\">★★★★★ <b>4.8</b></p><p class=\"ds-pack\">Pack: 100 ml</p><p class=\"ds-price\"><strong>₹699</strong> <del>₹749</del></p><button class=\"ds-control\">Add to Cart</button></div></article>",
+      "css": ".ds-card{font-family:Arial,Helvetica,sans-serif;max-width:250px;background:linear-gradient(120deg,#fff,#fdfcf5);border:1px solid #e2e5d9;border-radius:13px;overflow:hidden;color:#101914}.ds-content{padding:8px 10px 7px}.ds-product-title{display:block;font-size:13px;font-weight:700;line-height:1.1;min-height:29px;text-decoration:none;color:inherit}.ds-product-title:hover{color:var(--green,#086c00)}.ds-product-title:focus-visible{outline:3px solid #ecac00;outline-offset:3px}.ds-rating{font-size:12px;color:#ffb900;margin:3px 0}.ds-rating b{color:#101914}.ds-pack{font-size:11px;margin:5px 0}.ds-price{margin:5px 0}.ds-price strong{font-size:18px}.ds-price del{font-size:11px;color:#6a6b60}.ds-control{font-family:Arial,Helvetica,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;padding:10px 17px;font-size:14px;font-weight:700;line-height:1.15;min-height:37px;cursor:pointer}.ds-control:hover{filter:brightness(.96)}.ds-control:disabled{cursor:not-allowed;opacity:.5}.ds-control:focus-visible{outline:3px solid #ecac00;outline-offset:3px}@media(prefers-reduced-motion:no-preference){.ds-control{transition:background .15s ease,color .15s ease,filter .15s ease}}.ds-content .ds-control{background:linear-gradient(#178200,#005100);color:#fff;padding:5px 7px;font-size:10px;min-height:25px}.ds-content .ds-control:hover{background:#005d08}"
+    },
+    {
+      "name": "Pale panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Reusable advice/form container; interactive children inherit their own states.",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-title\">My Farm</h2><p class=\"ds-panel-copy\">Manage crops, acreage and growth stages.</p></section>",
+      "css": ".ds-panel{font-family:Arial,Helvetica,sans-serif;background:linear-gradient(110deg,#fafbf4,#f7f8f0);border:1px solid var(--border,#e2e5db);border-radius:14px;padding:16px;color:#101914}.ds-panel-title{font-size:20px;font-weight:700;letter-spacing:-.025em;line-height:1.18;margin:0 0 10px}.ds-panel-copy{font-size:14px;line-height:1.35;margin:0}"
+    }
+  ],
+  "narrative": {
+    "overview": "AgriStore follows the nine client-supplied agricultural ecommerce screenshots. Dense, image-led compositions combine dark forest navigation, fresh green controls, yellow and orange offers, and cream panels. The references are the visual authority; this document captures the implemented system without introducing a newly approved creative direction.\n\nThree home variants preserve different reference compositions. Shared headers, catalogue cards, forms and panels connect the shop, two product-detail compositions, crop solutions, farm dashboard, support and local commerce/tools. Hero art is extracted raster imagery; catalogue content and surrounding controls use editable HTML.",
+    "keyCharacteristics": [
+      "Compact commercial density with many products and tools visible together.",
+      "Agricultural photography and extracted product artwork anchor the layout.",
+      "Green gradients, warm pale surfaces, rounded cards and pill accents.",
+      "A shared system with deliberate page-specific reference variations."
+    ],
+    "rules": [
+      {
+        "name": "The Reference Authority Rule",
+        "body": "Preserve each route's established reference composition when adding content; do not harmonize away intentional homepage or product-detail variants.",
+        "section": "colors"
+      },
+      {
+        "name": "The Editable Text Rule",
+        "body": "Keep new catalogue descriptions, prices, labels and form content as HTML. Raster text is a known reference-recreation compromise, not a reusable typography technique.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "**Do** use the frontmatter palette and implemented green/orange gradients for matching controls.",
+      "**Do** retain dense image-led sections and route-specific reference compositions.",
+      "**Do** use editable HTML for catalogue content, forms, prices and new text.",
+      "**Do** preserve visible keyboard focus and review composite fields and image hotspots during QA.",
+      "**Do** use original high-resolution source assets when improving production fidelity."
+    ],
+    "donts": [
+      "**Don't** treat reference raster text as responsive, localizable or independently editable content.",
+      "**Don't** claim exact fidelity, mobile validation, accessibility conformance or performance approval from this documentation.",
+      "**Don't** present illustrative catalogue, farm, weather, passport or agronomy data as live verified services.",
+      "**Don't** replace deliberate reference variants with a new visual direction without a brief."
+    ]
+  }
+}
