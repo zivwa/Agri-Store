@@ -117,7 +117,7 @@ export function ProductEditor({
     [error, setError] = useState("");
   const set = <K extends keyof Product>(key: K, value: Product[K]) =>
     setP((old) => ({ ...old, [key]: value }));
-  const details = p.details ?? {};
+  const details: ProductDetails = p.details ?? {};
   const placement = placementOf(p);
   const [pendingImages, setPendingImages] = useState<File[]>([]);
   const [imageError, setImageError] = useState("");
@@ -154,10 +154,7 @@ export function ProductEditor({
   ) {
     setP((old) => ({ ...old, details: { ...old.details, [key]: value } }));
   }
-  function detailText(
-    key: "howItWorks",
-    label: string,
-  ) {
+  function detailText(key: "tagline" | "howItWorks", label: string) {
     return (
       <label className="merch-wide">
         {label}
