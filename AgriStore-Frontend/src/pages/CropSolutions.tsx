@@ -8,7 +8,7 @@ import {
 import { cropKey } from "../lib/placement";
 import { ResilientImage } from "../components/ResilientImage";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check, Wheat } from "lucide-react";
 import { asset, products, stages } from "../data/catalogue";
 import { pestControlData } from "../data/pest-control";
 import { CropPhoto, ProductCard } from "../components/ui";
@@ -173,9 +173,7 @@ export default function CropSolutions() {
             <div>
               <h2>{t("Crop Stage Guidance")}</h2>
               <p>
-                {timeline?.length
-                  ? `${t(selected)} · ${t("Growing period: about")} ${timeline.at(-1)?.endDay} ${t("days. Timing varies by variety and growing conditions.")}`
-                  : t(selected)}
+                {t(selected)}
               </p>
               {current.managed?.description && (
                 <p>{t(current.managed.description)}</p>
@@ -187,9 +185,37 @@ export default function CropSolutions() {
               {t("No growing stages have been added for this crop yet.")}
             </p>
           )}
-          <div className="crop-stage-list">
-            {cropStages.map(({ id, name, image }, i) => {
-              return (
+          {timeline ? (
+            <div className="crop-growth-timeline" aria-label={t("Crop growth stages")}>
+              {cropStages.map(({ id, name }, i) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={"growth-timeline-item " + (stage === i ? "active" : "")}
+                  aria-pressed={stage === i}
+                  onClick={() => selectCropStage(current.id, id)}
+                >
+                  {stage === i && (
+                    <span className="growth-timeline-check" aria-hidden="true">
+                      <Check size={17} strokeWidth={3} />
+                    </span>
+                  )}
+                  <Wheat
+                    className="growth-timeline-icon"
+                    size={58}
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                  <span className="growth-timeline-node" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span className="growth-timeline-label">{t(name)}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="crop-stage-list">
+              {cropStages.map(({ id, name, image }, i) => (
                 <div key={id}>
                   <button
                     className={"stage-card " + (stage === i ? "active" : "")}
@@ -201,7 +227,7 @@ export default function CropSolutions() {
                       {i + 1}. {t(name)}
                     </b>
                   </button>
-                  {!timeline && i < cropStages.length - 1 && (
+                  {i < cropStages.length - 1 && (
                     <ArrowRight
                       className="stage-arrow"
                       size={20}
@@ -209,9 +235,9 @@ export default function CropSolutions() {
                     />
                   )}
                 </div>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
         {activeStage && (
           <>

@@ -78,9 +78,6 @@ export default function Footer() {
             "About AgriStore",
             [
               "About Us",
-              "Our Promise",
-              "Partner With Us",
-              "Blogs & Farming Tips",
             ],
           ],
         ].map(([title, links]) => (
