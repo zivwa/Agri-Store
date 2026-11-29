@@ -172,6 +172,8 @@
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 .product-card {
+  display: flex;
+  flex-direction: column;
   background: var(--card-background);
   border: 1px solid var(--border);
   border-radius: 13px;
@@ -209,6 +211,9 @@
   color: var(--primary-dark);
 }
 .product-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 8px 10px 7px;
 }
 .product-title {
@@ -237,7 +242,11 @@
 .product-desc {
   font-size: 11px;
   line-height: 1.1;
-  min-height: 25px;
+  display: -webkit-box;
+  min-height: 4.4em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
 }
 .pack-label {
   font-size: 10px;
@@ -271,7 +280,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-top: 5px;
+  margin-top: auto;
 }
 .product-actions .green {
   margin-left: auto;

@@ -155,7 +155,7 @@ export default function MoreProducts({
   afterTrending,
 }: {
   currentProductId: string;
-  afterTrending: ReactNode;
+  afterTrending?: ReactNode;
 }) {
   const { t } = useLanguage();
   return (

@@ -10,7 +10,6 @@ import {
   Truck,
   PackageCheck,
   CheckCircle,
-  FlaskConical,
   TriangleAlert,
   FileText,
   Sprout,
@@ -29,8 +28,6 @@ const tabs = [
   "Product Overview",
   "Usage & Dosage",
   "Crop Suitability",
-  "Reviews",
-  "FAQs",
 ];
 export default function Product() {
   const { id } = useParams();
@@ -50,6 +47,7 @@ function ProductDetails({ id }: { id?: string }) {
     [tab, setTab] = useState(0),
     [thumb, setThumb] = useState(0),
     [zoom, setZoom] = useState(false),
+    [activeFaq, setActiveFaq] = useState<number | null>(null),
     [video, setVideo] = useState(false);
   useEffect(() => {
     if (!zoom && !video) return;
@@ -156,16 +154,19 @@ function ProductDetails({ id }: { id?: string }) {
     if (buy && added) navigate("/cart?checkout=true");
   }
   const benefits = saved?.benefits ?? [];
+  const visibleBenefits = benefits.filter(
+    (row) => row.heading.trim() || row.description.trim(),
+  );
   const doses = saved?.dosages ?? [];
   const precautions = saved?.precautions ?? [];
   const sprayTimes = saved?.sprayTimes ?? [];
+  const faqs = (details?.faqs ?? []).filter((row) => row.heading.trim());
   const hasDosage = details?.dosageGuidance || doses.length > 0;
   const metadata = [
     [t("Brand"), p.brand],
     [t("Technical content"), saved?.technicalContent],
     [t("Classification"), saved?.classification],
     [t("Toxicity"), saved?.toxicity],
-    ...(details?.passport ?? []).map((row) => [row.heading, row.description]),
   ].filter(([, value]) => value?.trim());
   const kits = products
     .filter(
@@ -175,47 +176,95 @@ function ProductDetails({ id }: { id?: string }) {
         product.category === "Crop Kits",
     )
     .slice(0, 3);
+  const productNotes = () => (
+    <>
+      {precautions.length > 0 && (
+        <div className="passport-note safety">
+          <TriangleAlert />
+          <div>
+            <h3>{t("Safety Precautions")}</h3>
+            <ul>
+              {precautions.map((row, i) => (
+                <li key={i}>
+                  {[row.heading, row.description]
+                    .filter(Boolean)
+                    .join(" — ")}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </>
+  );
   return (
     <main className={"product-page " + (isabion ? "isabion-page" : "")}>
       <div className="breadcrumbs">
         <Link to="/">{t("Home")}</Link>›
         <Link to={"/shop?category=" + p.category}>{t(p.category)}</Link>›
-        <b>
-          {p.name} ({p.subtitle})
-        </b>
+        <b>{p.name}</b>
       </div>
       <div className="product-top">
         <section className="product-gallery">
-          <div className="thumbnails">
-            {gallery.map((url, i) => (
+          <div className="product-image-row">
+            <div className="thumbnails">
+              {gallery.map((url, i) => (
+                <button
+                  key={i}
+                  aria-label={t("View product image") + " " + (i + 1)}
+                  className={thumb === i ? "active" : ""}
+                  onClick={() => setThumb(i)}
+                >
+                  <ResilientImage src={url} alt="" />
+                </button>
+              ))}
+            </div>
+            <div className="main-product-image">
+              <ResilientImage
+                src={selectedImage}
+                alt={p.name + " " + t("product image")}
+              />
               <button
-                key={i}
-                aria-label={t("View product image") + " " + (i + 1)}
-                className={thumb === i ? "active" : ""}
-                onClick={() => setThumb(i)}
+                className="zoom-button"
+                aria-label="Enlarge product image"
+                onClick={() => setZoom(true)}
               >
-                <ResilientImage src={url} alt="" />
+                <ZoomIn size={24} />
               </button>
-            ))}
+              {details?.videoUrl && (
+                <button className="watch-video" onClick={() => setVideo(true)}>
+                  <PlayCircle size={25} /> {t("Watch How to Use (2:36)")}
+                </button>
+              )}
+            </div>
           </div>
-          <div className="main-product-image">
-            <ResilientImage
-              src={selectedImage}
-              alt={p.name + " " + t("product image")}
-            />
-            <button
-              className="zoom-button"
-              aria-label="Enlarge product image"
-              onClick={() => setZoom(true)}
-            >
-              <ZoomIn size={24} />
-            </button>
-            {details?.videoUrl && (
-              <button className="watch-video" onClick={() => setVideo(true)}>
-                <PlayCircle size={25} /> {t("Watch How to Use (2:36)")}
-              </button>
-            )}
-          </div>
+          {faqs.length > 0 && (
+            <section className="product-faq-strip" aria-label="Product FAQs">
+              <div
+                className="product-faq-questions"
+                role="group"
+                aria-label="Frequently asked questions"
+              >
+                {faqs.map((row, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-expanded={activeFaq === i}
+                    onClick={() =>
+                      setActiveFaq((current) => (current === i ? null : i))
+                    }
+                  >
+                    {row.heading}
+                  </button>
+                ))}
+              </div>
+              {activeFaq !== null && faqs[activeFaq] && (
+                <p className="product-faq-answer">
+                  {faqs[activeFaq].description}
+                </p>
+              )}
+            </section>
+          )}
         </section>
         <section className="product-details">
           <div className="product-meta-top">
@@ -237,9 +286,6 @@ function ProductDetails({ id }: { id?: string }) {
               Brand: <b>{p.brand}</b>
             </p>
           )}
-          <div className="product-review-line">
-            <Link to="#customer-reviews">{t("Customer reviews")}</Link>
-          </div>
           {benefits.length > 0 && (
             <div className="benefit-chips">
               {benefits.slice(0, 4).map((benefit, i) => (
@@ -378,45 +424,29 @@ function ProductDetails({ id }: { id?: string }) {
                 </tbody>
               </table>
             )}
-            {(p.crop.length > 0 || details?.application) && (
+            {visibleBenefits.length > 0 && (
               <div className="passport-note">
                 <Sprout />
                 <div>
-                  <h3>{t("Approved Crops & Application")}</h3>
-                  {p.crop.length > 0 && <p>{p.crop.join(", ")}</p>}
-                  {details?.application && <p>{details.application}</p>}
-                </div>
-              </div>
-            )}
-            {hasDosage && (
-              <div className="passport-note">
-                <FlaskConical />
-                <div>
-                  <h3>{t("Dosage Guidance")}</h3>
-                  {details?.dosageGuidance ? (
-                    <p>{details.dosageGuidance}</p>
-                  ) : (
-                    <Link to="#usage-dosage" onClick={() => setTab(1)}>
-                      {t("See crop-wise dosage")}
-                    </Link>
-                  )}
-                </div>
-              </div>
-            )}
-            {precautions.length > 0 && (
-              <div className="passport-note safety">
-                <TriangleAlert />
-                <div>
-                  <h3>{t("Safety Precautions")}</h3>
+                  <h3>{t("Key Benefits")}</h3>
                   <ul>
-                    {precautions.map((row, i) => (
-                      <li key={i}>
-                        {[row.heading, row.description]
-                          .filter(Boolean)
-                          .join(" — ")}
+                    {visibleBenefits.map((row, i) => (
+                      <li className="product-copy" key={i}>
+                        {row.heading.trim() && <strong>{row.heading}</strong>}
+                        {row.heading.trim() && row.description.trim() && ": "}
+                        {row.description.trim() && row.description}
                       </li>
                     ))}
                   </ul>
+                </div>
+              </div>
+            )}
+            {details?.howItWorks?.trim() && (
+              <div className="passport-note">
+                <Sprout />
+                <div>
+                  <h3>{t("How It Works")}</h3>
+                  <p className="product-copy">{details.howItWorks}</p>
                 </div>
               </div>
             )}
@@ -431,10 +461,8 @@ function ProductDetails({ id }: { id?: string }) {
               </a>
             )}
             {!metadata.length &&
-              !p.crop.length &&
-              !details?.application &&
-              !hasDosage &&
-              !precautions.length &&
+              !visibleBenefits.length &&
+              !details?.howItWorks?.trim() &&
               !details?.labelUrl && (
                 <p>{t("Product information has not been provided.")}</p>
               )}
@@ -444,51 +472,26 @@ function ProductDetails({ id }: { id?: string }) {
       <div className="product-lower">
         <section>
           <div className="detail-tabs">
-            {tabs.map((tabTitle, i) =>
-              i === 3 ? (
-                <Link key={tabTitle} to="#customer-reviews">
-                  {t(tabTitle)}
-                </Link>
-              ) : (
-                <button
-                  key={tabTitle}
-                  className={tab === i ? "active" : ""}
-                  onClick={() => setTab(i)}
-                >
-                  {t(tabTitle)}
-                </button>
-              ),
-            )}
+            {tabs.map((tabTitle, i) => (
+              <button
+                key={tabTitle}
+                className={tab === i ? "active" : ""}
+                onClick={() => setTab(i)}
+              >
+                {t(tabTitle)}
+              </button>
+            ))}
           </div>
           {tab === 0 ? (
-            <>
-              {p.subtitle && <p className="product-copy">{p.subtitle}</p>}
-              <div className="overview-grid">
-                {benefits.length > 0 && (
-                  <section className="soft-panel">
-                    <h3>
-                      <Sprout />
-                      {t("Key Benefits")}
-                    </h3>
-                    {benefits.map((row, i) => (
-                      <div key={i}>
-                        <strong>{row.heading}</strong>
-                        <p>{row.description}</p>
-                      </div>
-                    ))}
-                  </section>
-                )}
-                {details?.howItWorks && (
-                  <section className="soft-panel how-it-works">
-                    <h3>
-                      <Sprout />
-                      {t("How It Works")}
-                    </h3>
-                    <p className="product-copy">{details.howItWorks}</p>
-                  </section>
-                )}
-              </div>
-            </>
+            <section className="soft-panel">
+              {p.subtitle.trim() && (
+                <p className="product-copy">{p.subtitle}</p>
+              )}
+              {productNotes()}
+              {!p.subtitle.trim() && !precautions.length && (
+                <p>{t("Product information has not been provided.")}</p>
+              )}
+            </section>
           ) : tab === 1 ? (
             <section className="tab-content" id="usage-dosage">
               <h2>{t("Usage & Dosage")}</h2>
@@ -571,19 +574,7 @@ function ProductDetails({ id }: { id?: string }) {
                 <p>{t("No crops have been listed for this product.")}</p>
               )}
             </section>
-          ) : (
-            <section className="tab-content">
-              {(details?.faqs ?? []).map((row, i) => (
-                <details key={i}>
-                  <summary>{row.heading}</summary>
-                  <p className="product-copy">{row.description}</p>
-                </details>
-              ))}
-              {!details?.faqs?.length && (
-                <p>{t("No product FAQs have been added.")}</p>
-              )}
-            </section>
-          )}
+          ) : null}
         </section>
       </div>
       {kits.length > 0 && (
@@ -609,12 +600,6 @@ function ProductDetails({ id }: { id?: string }) {
       )}
       <MoreProducts
         currentProductId={p.id}
-        afterTrending={
-          <section className="reviews-block soft-panel" id="customer-reviews">
-            <h3>Customer Reviews</h3>
-            <p>No customer reviews have been published for this product.</p>
-          </section>
-        }
       />
       <p className="agri-disclaimer">
         <TriangleAlert size={18} />

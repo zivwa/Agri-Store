@@ -213,12 +213,6 @@ export function ProductCard({
       <div className="product-content">
         <Link className="product-title" to={productUrl}>
           {p.name}
-          {!compact && !p.demo && (
-            <>
-              <br />
-              {p.subtitle}
-            </>
-          )}
         </Link>
         {!p.demo && (
           <div className="rating-row">

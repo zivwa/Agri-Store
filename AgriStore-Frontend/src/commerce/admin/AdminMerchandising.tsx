@@ -24,7 +24,6 @@ import type {
   Pest,
   Variant,
   TextItem,
-  Dosage,
   ProductDetails,
   Category,
 } from "../types/catalog";
@@ -48,13 +47,6 @@ const emptyVariant = (): Variant => ({
   stock: 0,
 });
 const emptyText = (): TextItem => ({ heading: "", description: "" });
-const emptyDosage = (): Dosage => ({
-  cropCategory: "",
-  majorTargetCrops: "",
-  targetPests: "",
-  dosagePerAcre: "",
-  waterPerAcre: "",
-});
 export function blankProduct(section: string): Product {
   return {
     id: "",
@@ -163,12 +155,7 @@ export function ProductEditor({
     setP((old) => ({ ...old, details: { ...old.details, [key]: value } }));
   }
   function detailText(
-    key:
-      | "tagline"
-      | "howItWorks"
-      | "application"
-      | "dosageGuidance"
-      | "cropSuitability",
+    key: "howItWorks",
     label: string,
   ) {
     return (
@@ -191,48 +178,43 @@ export function ProductEditor({
       </label>
     );
   }
-  function detailRows(
-    key: "passport" | "faqs",
-    title: string,
-    heading: string,
-    description: string,
-  ) {
-    const rows = details[key] ?? [];
+  function faqRows() {
+    const rows = details.faqs ?? [];
     return (
       <fieldset className="merch-repeat">
-        <legend>{title}</legend>
+        <legend>FAQs</legend>
         {rows.map((row, i) => (
           <div className="merch-detail-row" key={i}>
             <label>
-              {heading}
+              Question
               <input
                 required
                 maxLength={200}
                 value={row.heading}
                 onChange={(e) => {
-                  const value = e.target.value;
+                  const heading = e.target.value;
                   setDetail(
-                    key,
+                    "faqs",
                     rows.map((item, j) =>
-                      j === i ? { ...item, heading: value } : item,
+                      j === i ? { ...item, heading } : item,
                     ),
                   );
                 }}
               />
             </label>
             <label>
-              {description}
+              Answer
               <textarea
                 required
                 rows={2}
                 maxLength={4000}
                 value={row.description}
                 onChange={(e) => {
-                  const value = e.target.value;
+                  const description = e.target.value;
                   setDetail(
-                    key,
+                    "faqs",
                     rows.map((item, j) =>
-                      j === i ? { ...item, description: value } : item,
+                      j === i ? { ...item, description } : item,
                     ),
                   );
                 }}
@@ -243,7 +225,7 @@ export function ProductEditor({
               className="merch-add-row"
               onClick={() =>
                 setDetail(
-                  key,
+                  "faqs",
                   rows.filter((_, j) => j !== i),
                 )
               }
@@ -256,10 +238,9 @@ export function ProductEditor({
           type="button"
           className="merch-add-row"
           disabled={rows.length >= 30}
-          onClick={() => setDetail(key, [...rows, emptyText()])}
+          onClick={() => setDetail("faqs", [...rows, emptyText()])}
         >
-          <Plus size={16} />{" "}
-          {key === "passport" ? "Add passport field" : "Add FAQ"}
+          <Plus size={16} /> Add FAQ
         </button>
       </fieldset>
     );
@@ -425,7 +406,7 @@ export function ProductEditor({
     }
   }
   const textGroup = (
-    key: "benefits" | "sprayTimes" | "precautions",
+    key: "benefits" | "precautions",
     title: string,
   ) => (
     <fieldset className="merch-repeat">
@@ -538,7 +519,7 @@ export function ProductEditor({
         <fieldset className="merch-repeat">
           <legend>Product images</legend>
           <label className="merch-upload">
-            Upload PNG, JPEG or WebP (5 MB each)
+            Upload PNG, JPEG or WebP
             <input
               type="file"
               disabled={busy}
@@ -718,9 +699,8 @@ export function ProductEditor({
               onChange={(e) => set("description", e.target.value)}
             />
           </label>
-          {detailText("howItWorks", "How It Works")}
         </div>
-        {textGroup("benefits", "Key Benefits")}
+        {textGroup("precautions", "Safety Precautions")}
         <h3>Product Trust Passport</h3>
         <div className="merch-form-grid">
           <label>
@@ -772,109 +752,11 @@ export function ProductEditor({
             />
           </label>
         </div>
-        {detailRows(
-          "passport",
-          "Manufacturer and batch details",
-          "Field name",
-          "Value",
-        )}
-        {textGroup("precautions", "Safety Precautions")}
-        <h3>Usage &amp; Dosage</h3>
         <div className="merch-form-grid">
-          {detailText("application", "Application instructions")}
-          {detailText("dosageGuidance", "Dosage guidance")}
-          <label className="merch-wide">
-            Product usage video (HTTPS URL)
-            <input
-              type="url"
-              maxLength={2048}
-              value={details.videoUrl ?? ""}
-              onChange={(e) => setDetail("videoUrl", e.target.value)}
-            />
-          </label>
+          {detailText("howItWorks", "How It Works")}
         </div>
-        <fieldset className="merch-repeat">
-          <legend>Crop-Wise Dosage</legend>
-          {(p.dosages || []).map((d, i) => (
-            <div className="merch-dosage-row" key={i}>
-              {(
-                [
-                  "cropCategory",
-                  "majorTargetCrops",
-                  "targetPests",
-                  "dosagePerAcre",
-                  "waterPerAcre",
-                ] as const
-              ).map((field) => (
-                <input
-                  key={field}
-                  placeholder={
-                    {
-                      cropCategory: "Crop category",
-                      majorTargetCrops: "Target crops",
-                      targetPests: "Target pests/diseases",
-                      dosagePerAcre: "Dosage per acre",
-                      waterPerAcre: "Water per acre",
-                    }[field]
-                  }
-                  aria-label={field}
-                  value={d[field]}
-                  onChange={(e) =>
-                    editRow<Dosage>("dosages", i, { [field]: e.target.value })
-                  }
-                />
-              ))}
-              <button
-                type="button"
-                onClick={() => remove("dosages", i)}
-                aria-label="Remove dosage"
-              >
-                <Trash2 size={17} />
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            className="merch-add-row"
-            onClick={() => append("dosages", emptyDosage())}
-          >
-            <Plus size={16} /> Add dosage row
-          </button>
-        </fieldset>
-        {textGroup("sprayTimes", "Best Time to Spray")}
-        <h3>Crop Suitability</h3>
-        <div className="merch-form-grid">
-          {detailText("cropSuitability", "Crop suitability notes")}
-          {!usesCrop(placement.section) && (
-            <label>
-              Approved crops
-              <select
-                multiple
-                value={p.cropTags || []}
-                onChange={(e) =>
-                  set(
-                    "cropTags",
-                    Array.from(e.target.selectedOptions, (o) => o.value),
-                  )
-                }
-              >
-                {crops.map((c) => (
-                  <option key={c.id} value={c.slug}>
-                    {c.name}
-                  </option>
-                ))}
-                {p.cropTags
-                  ?.filter((tag) => !crops.some((c) => c.slug === tag))
-                  .map((tag) => (
-                    <option key={tag} value={tag}>
-                      {tag}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          )}
-        </div>
-        {detailRows("faqs", "FAQs", "Question", "Answer")}
+        {textGroup("benefits", "Key Benefits")}
+        {faqRows()}
       </div>
       <div className="merch-editor-footer">
         <label>

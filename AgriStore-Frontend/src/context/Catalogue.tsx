@@ -81,6 +81,14 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
         const images = (row.imageUrls ?? [])
           .map(resolveMediaUrl)
           .filter(Boolean);
+        const category =
+          row.mainSection === "pest"
+            ? "Pest Management"
+            : row.mainSection === "kits"
+              ? "Crop Kits"
+              : row.mainSection === "nutrients"
+                ? "Crop Nutrition"
+                : (names.get(row.categoryIds[0]) ?? "");
         const variants = row.variants ?? [];
         const packOptions = variants.map((variant) => ({
           pack: variant.packSize,
@@ -96,7 +104,7 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
           name: row.name,
           subtitle: row.description ?? "",
           brand: row.brand ?? "",
-          category: names.get(row.categoryIds[0]) ?? "",
+          category,
           categories: row.categoryIds.map((id) => names.get(id) ?? id),
           crop: (row.cropTags ?? []).map((tag) => cropNames.get(tag) ?? tag),
           price,
@@ -134,9 +142,11 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
     const refresh = () => void load().catch(() => {});
     refresh();
     window.addEventListener("focus", refresh);
+    window.addEventListener("agristore:catalogue-updated", refresh);
     return () => {
       controller.abort();
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("agristore:catalogue-updated", refresh);
     };
   }, [isAdmin]);
   return <Catalogue.Provider value={catalogue}>{children}</Catalogue.Provider>;

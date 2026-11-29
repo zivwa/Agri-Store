@@ -252,9 +252,6 @@
     font-size: 11px;
     padding: 6px 9px;
   }
-  .reviews-block .review-card:last-child {
-    display: none;
-  }
   .kit-row img {
     width: 80px;
   }
@@ -1343,13 +1340,15 @@
   }
   .product-gallery {
     grid-row: auto;
-    position: static;
+    position: relative;
     max-width: 600px;
     margin: auto;
     width: 100%;
     gap: 15px;
   }
   .main-product-image {
+    width: calc(100% - 80px);
+    margin-left: 80px;
     max-width: 400px;
   }
   .thumbnails {
@@ -1375,9 +1374,6 @@
   }
   .product-meta-top > button {
     font-size: 11px;
-  }
-  .product-review-line {
-    font-size: 12px;
   }
   .pack-heading {
     font-size: 15px;
@@ -1479,35 +1475,6 @@
   }
   .how-it-works p {
     font-size: 12px;
-  }
-  .reviews-block {
-    flex-wrap: wrap;
-  }
-  .review-summary {
-    width: 100%;
-    flex-direction: row;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
-  }
-  .review-summary > strong {
-    font-size: 30px;
-  }
-  .review-card {
-    flex-basis: 40%;
-    padding: 14px;
-  }
-  .reviews-block .review-card:last-child {
-    display: none;
-  }
-  .review-card p {
-    font-size: 13px;
-  }
-  .review-card b {
-    font-size: 12px;
-  }
-  .review-card .verified {
-    font-size: 9px;
   }
   .kit-row {
     grid-template-columns: 1fr;
@@ -2453,6 +2420,10 @@
     gap: 10px;
     max-width: 390px;
   }
+  .main-product-image {
+    width: calc(100% - 64px);
+    margin-left: 64px;
+  }
   .thumbnails {
     width: 54px;
     gap: 8px;
@@ -2501,13 +2472,6 @@
   .brand-line {
     font-size: 11px;
     gap: 11px;
-  }
-  .product-review-line {
-    gap: 7px;
-    font-size: 10px;
-  }
-  .product-review-line a {
-    font-size: 11px;
   }
   .benefit-chips {
     gap: 7px;
@@ -2638,33 +2602,6 @@
   .how-it-works > div img {
     width: 80px;
     height: 85px;
-  }
-  .reviews-block {
-    gap: 9px;
-  }
-  .review-summary {
-    gap: 12px;
-    padding: 12px;
-  }
-  .review-summary h3 {
-    width: 100%;
-    font-size: 16px;
-  }
-  .review-summary > strong {
-    font-size: 32px;
-  }
-  .review-card {
-    flex-basis: 100%;
-    padding: 13px;
-  }
-  .reviews-block .review-card:last-child {
-    display: block;
-  }
-  .review-card p {
-    font-size: 13px;
-  }
-  .review-card .verified {
-    font-size: 9px;
   }
   .kit-row > article {
     gap: 8px;

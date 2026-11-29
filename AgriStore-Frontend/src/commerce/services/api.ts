@@ -31,6 +31,12 @@ api.interceptors.response.use(
       response.config.method !== "get"
     )
       window.dispatchEvent(new Event("agristore:cart-updated"));
+    if (
+      typeof window !== "undefined" &&
+      response.config.url?.startsWith("/admin/products") &&
+      response.config.method !== "get"
+    )
+      window.dispatchEvent(new Event("agristore:catalogue-updated"));
     return response;
   },
   (error) => {
