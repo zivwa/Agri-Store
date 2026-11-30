@@ -135,6 +135,21 @@ export function TrustStrip({ featured = false }: { featured?: boolean }) {
     </div>
   );
 }
+export function BenefitsBanner() {
+  return (
+    <div className="benefits-banner">
+      <ResilientImage
+        src={asset("home-benefits-banner")}
+        alt="100% genuine and branded products, Pan-India delivery, secure payments, and expert agri support."
+        lang="en"
+        width={2138}
+        height={314}
+        loading="lazy"
+      />
+      <TrustStrip featured />
+    </div>
+  );
+}
 export function Stars({
   rating,
   reviews,

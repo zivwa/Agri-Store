@@ -11,7 +11,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check, Wheat } from "lucide-react";
 import { asset, products, stages } from "../data/catalogue";
 import { pestControlData } from "../data/pest-control";
-import { CropPhoto, ProductCard } from "../components/ui";
+import { BenefitsBanner, CropPhoto, ProductCard } from "../components/ui";
 import { CropResourcePanels } from "../components/CropResourcePanels";
 import { PestExplorer } from "../components/PestExplorer";
 import {
@@ -310,6 +310,7 @@ export default function CropSolutions() {
             </div>
           </>
         )}
+        <BenefitsBanner />
         <div className="more-products">
           <ProductCollectionRows includeSeeds />
         </div>

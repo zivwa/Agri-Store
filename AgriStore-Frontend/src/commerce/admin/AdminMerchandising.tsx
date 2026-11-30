@@ -23,6 +23,7 @@ import type {
   Crop,
   Pest,
   Variant,
+  Dosage,
   TextItem,
   ProductDetails,
   Category,
@@ -47,6 +48,13 @@ const emptyVariant = (): Variant => ({
   stock: 0,
 });
 const emptyText = (): TextItem => ({ heading: "", description: "" });
+const emptyDosage = (): Dosage => ({
+  cropCategory: "",
+  majorTargetCrops: "",
+  targetPests: "",
+  dosagePerAcre: "",
+  waterPerAcre: "",
+});
 export function blankProduct(section: string): Product {
   return {
     id: "",
@@ -403,7 +411,7 @@ export function ProductEditor({
     }
   }
   const textGroup = (
-    key: "benefits" | "precautions",
+    key: "benefits" | "precautions" | "sprayTimes",
     title: string,
   ) => (
     <fieldset className="merch-repeat">
@@ -698,6 +706,79 @@ export function ProductEditor({
           </label>
         </div>
         {textGroup("precautions", "Safety Precautions")}
+        <h3>Usage &amp; Dosage</h3>
+        <fieldset className="merch-repeat">
+          <legend>Dosage table</legend>
+          {(p.dosages || []).map((row, i) => (
+            <div className="merch-dosage-row" key={i}>
+              <input
+                placeholder="Crop category"
+                aria-label="Crop category"
+                value={row.cropCategory}
+                onChange={(e) =>
+                  editRow<Dosage>("dosages", i, {
+                    cropCategory: e.target.value,
+                  })
+                }
+              />
+              <input
+                placeholder="Target crops"
+                aria-label="Target crops"
+                value={row.majorTargetCrops}
+                onChange={(e) =>
+                  editRow<Dosage>("dosages", i, {
+                    majorTargetCrops: e.target.value,
+                  })
+                }
+              />
+              <input
+                placeholder="Target pests or diseases"
+                aria-label="Target pests or diseases"
+                value={row.targetPests}
+                onChange={(e) =>
+                  editRow<Dosage>("dosages", i, {
+                    targetPests: e.target.value,
+                  })
+                }
+              />
+              <input
+                placeholder="Dosage per acre"
+                aria-label="Dosage per acre"
+                value={row.dosagePerAcre}
+                onChange={(e) =>
+                  editRow<Dosage>("dosages", i, {
+                    dosagePerAcre: e.target.value,
+                  })
+                }
+              />
+              <input
+                placeholder="Water per acre"
+                aria-label="Water per acre"
+                value={row.waterPerAcre}
+                onChange={(e) =>
+                  editRow<Dosage>("dosages", i, {
+                    waterPerAcre: e.target.value,
+                  })
+                }
+              />
+              <button
+                type="button"
+                onClick={() => remove("dosages", i)}
+                aria-label="Remove dosage row"
+              >
+                <Trash2 size={17} />
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            className="merch-add-row"
+            onClick={() => append("dosages", emptyDosage())}
+          >
+            <Plus size={16} /> Add dosage row
+          </button>
+        </fieldset>
+        {textGroup("sprayTimes", "Best Time to Spray")}
         <h3>Product Trust Passport</h3>
         <div className="merch-form-grid">
           <label>
@@ -753,6 +834,30 @@ export function ProductEditor({
           {detailText("howItWorks", "How It Works")}
         </div>
         {textGroup("benefits", "Key Benefits")}
+        <div className="merch-form-grid">
+          <label className="merch-wide">
+            Approved crops
+            <select
+              multiple
+              size={5}
+              value={p.cropTags || []}
+              onChange={(e) =>
+                set(
+                  "cropTags",
+                  [...e.currentTarget.selectedOptions].map(
+                    (option) => option.value,
+                  ),
+                )
+              }
+            >
+              {crops.map((crop) => (
+                <option key={crop.id} value={crop.slug}>
+                  {crop.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         {faqRows()}
       </div>
       <div className="merch-editor-footer">

@@ -21,7 +21,13 @@ import {
 import { useLanguage } from "../context/Language";
 import { brandLogos, seedBrands } from "../data/brands";
 import { farmingInputs } from "../data/farming-inputs";
-import { Heading, Hero, ProductCard, TrustStrip } from "../components/ui";
+import {
+  BenefitsBanner,
+  Heading,
+  Hero,
+  ProductCard,
+  TrustStrip,
+} from "../components/ui";
 import { matchesCategory } from "../lib/catalogue";
 
 const featuredDealIds = [
@@ -195,17 +201,7 @@ function CategoryProductRows() {
           </section>
           {title === "Seeds" && <CategoryBrands category="Seeds" />}
           {title === "Crop Nutrition" && (
-            <div className="home-benefits-banner">
-              <ResilientImage
-                src={asset("home-benefits-banner")}
-                alt="100% genuine and branded products, Pan-India delivery, secure payments, and expert agri support."
-                lang="en"
-                width={2138}
-                height={314}
-                loading="lazy"
-              />
-              <TrustStrip featured />
-            </div>
+            <BenefitsBanner />
           )}
           {title === "Pest Management" && (
             <CategoryBrands category="Crop Protection" />

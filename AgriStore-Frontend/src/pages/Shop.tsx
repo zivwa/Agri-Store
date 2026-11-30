@@ -24,7 +24,7 @@ import { useCatalogue } from "../context/Catalogue";
 import { farmingInputs } from "../data/farming-inputs";
 import { brandLogos, seedBrands } from "../data/brands";
 import { productCollections } from "../data/product-collections";
-import { Hero, ProductCard } from "../components/ui";
+import { BenefitsBanner, Hero, ProductCard } from "../components/ui";
 import { matchesCategory, matchesCrop, matchesStage } from "../lib/catalogue";
 import { useLanguage } from "../context/Language";
 export default function Shop({
@@ -183,6 +183,7 @@ export default function Shop({
         label={t("Shop Agricultural Products — Shop by Farming Goal")}
         to="/crop-solutions"
       />
+      {kits && <BenefitsBanner />}
       <main className="shop-layout">
         <aside className={"filters " + (filters ? "open" : "")}>
           <div className="filter-title">
