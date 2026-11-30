@@ -1,7 +1,7 @@
 import axios from "axios";
 import { api } from "../services/api";
 import type { Cart, Address, AddressInput } from "./types";
-type StoreCart = { items: { product: { id: string; name: string; pricePaise: number; availableStock: number; active: boolean; imageUrls: string[] }; quantity: number; lineTotalPaise: number }[]; totalPaise: number };
+type StoreCart = { items: { product: { id: string; name: string; pricePaise: number; availableStock: number | null; active: boolean; imageUrls: string[] }; quantity: number; lineTotalPaise: number }[]; totalPaise: number };
 function adapt(data: StoreCart): Cart { return { items: data.items.map(i => ({ productId:i.product.id,quantity:i.quantity,name:i.product.name,unitPricePaise:i.product.pricePaise,lineTotalPaise:i.lineTotalPaise,availableStock:i.product.availableStock,active:i.product.active,imageUrl:i.product.imageUrls[0]||null })),itemsSubtotalPaise:data.totalPaise,currency:"INR" }; }
 export const customerApi = {
   cart: async (signal?: AbortSignal) =>

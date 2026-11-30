@@ -46,7 +46,9 @@ export function Cart() {
                     <h3>{p.name}</h3>
                   </Link>
                   <p>{t("Pack")}: {item.pack}</p>
-                  <span className="stock">{t("In stock")}</span>
+                  {p.stock != null && (
+                    <span className="stock">{t("In stock")}</span>
+                  )}
                   <strong>{money(item.price)}</strong>
                 </div>
                 <div className="quantity-control">
@@ -60,7 +62,7 @@ export function Cart() {
                   </button>
                   <b>{item.quantity}</b>
                   <button
-                    disabled={item.quantity >= p.stock}
+                    disabled={p.stock != null && item.quantity >= p.stock}
                     aria-label={t("Increase") + " " + p.name}
                     onClick={() =>
                       store.quantity(item.id, item.pack, item.quantity + 1)

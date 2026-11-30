@@ -16,17 +16,15 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { api } from "../services/api";
 import { resolveMediaUrl } from "../services/api";
-import { money, messageFor } from "../services/commerce";
+import { money, messageFor, type Category } from "../services/commerce";
 import { Feedback, Pending, useResource } from "../pages/CommercePages";
 import type {
   Product,
   Crop,
   Pest,
   Variant,
-  Dosage,
   TextItem,
   ProductDetails,
-  Category,
 } from "../types/catalog";
 import "../pages/merchandising.css";
 import "./merchandising-admin.css";
@@ -45,16 +43,9 @@ const emptyVariant = (): Variant => ({
   packSize: "",
   mrpPaise: 0,
   pricePaise: 0,
-  stock: 0,
+  stock: null,
 });
 const emptyText = (): TextItem => ({ heading: "", description: "" });
-const emptyDosage = (): Dosage => ({
-  cropCategory: "",
-  majorTargetCrops: "",
-  targetPests: "",
-  dosagePerAcre: "",
-  waterPerAcre: "",
-});
 export function blankProduct(section: string): Product {
   return {
     id: "",
@@ -64,7 +55,7 @@ export function blankProduct(section: string): Product {
     brand: "",
     pricePaise: 0,
     currency: "INR",
-    availableStock: 0,
+    availableStock: null,
     active: true,
     categoryIds: [],
     imageUrls: [],
@@ -90,14 +81,12 @@ export function ProductEditor({
   onSaved,
   crops,
   pests,
-  categories,
 }: {
   initial: Product;
   onClose: () => void;
   onSaved: () => void;
   crops: Crop[];
   pests: Pest[];
-  categories?: Pick<Category, "id" | "name">[];
 }) {
   const [p, setP] = useState<Product>({
     ...initial,
@@ -123,6 +112,7 @@ export function ProductEditor({
   });
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const categories = useResource<Category[]>("/admin/categories");
   const set = <K extends keyof Product>(key: K, value: Product[K]) =>
     setP((old) => ({ ...old, [key]: value }));
   const details: ProductDetails = p.details ?? {};
@@ -251,7 +241,7 @@ export function ProductEditor({
     );
   }
   function editRow<T>(
-    key: "variants" | "benefits" | "dosages" | "sprayTimes" | "precautions",
+    key: "variants" | "benefits" | "sprayTimes" | "precautions",
     index: number,
     patch: Partial<T>,
   ) {
@@ -263,13 +253,13 @@ export function ProductEditor({
     }));
   }
   function append<T>(
-    key: "variants" | "benefits" | "dosages" | "sprayTimes" | "precautions",
+    key: "variants" | "benefits" | "sprayTimes" | "precautions",
     value: T,
   ) {
     setP((old) => ({ ...old, [key]: [...(old[key] as T[]), value] }));
   }
   function remove(
-    key: "variants" | "benefits" | "dosages" | "sprayTimes" | "precautions",
+    key: "variants" | "benefits" | "sprayTimes" | "precautions",
     index: number,
   ) {
     setP((old) => ({
@@ -351,11 +341,11 @@ export function ProductEditor({
           !v.sku.trim() ||
           v.pricePaise <= 0 ||
           v.mrpPaise < v.pricePaise ||
-          v.stock < 0,
+          (v.stock != null && v.stock < 0),
       )
     ) {
       setError(
-        "Complete each variant with pack size, SKU, MRP, price, and stock.",
+        "Complete each variant with pack size, SKU, MRP, and price.",
       );
       return;
     }
@@ -379,7 +369,9 @@ export function ProductEditor({
       slug: p.slug || slugify(p.name),
       variants,
       pricePaise: Math.min(...variants.map((v) => v.pricePaise)),
-      availableStock: variants.reduce((sum, v) => sum + v.stock, 0),
+      availableStock: variants.every((variant) => variant.stock != null)
+        ? variants.reduce((sum, variant) => sum + (variant.stock ?? 0), 0)
+        : null,
       sku: variants[0].sku,
     };
     setBusy(true);
@@ -475,25 +467,10 @@ export function ProductEditor({
             crops={crops}
             pests={pests}
           />
-          {placement.section === "store" && categories && (
-            <label>
-              Catalogue category
-              <select
-                value={p.categoryIds[0] ?? ""}
-                onChange={(e) =>
-                  set("categoryIds", e.target.value ? [e.target.value] : [])
-                }
-              >
-                <option value="">Store</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
         </fieldset>
+        {placement.section === "store" && (
+          <Pending {...categories} retry={categories.reload} />
+        )}
         <h3>Product summary</h3>
         <div className="merch-form-grid">
           <label>
@@ -520,6 +497,26 @@ export function ProductEditor({
               onChange={(e) => set("brand", e.target.value)}
             />
           </label>
+          {placement.section === "store" && (
+            <label>
+              Product category
+              <select
+                value={p.categoryIds[0] || "products"}
+                onChange={(e) =>
+                  set("categoryIds", e.target.value ? [e.target.value] : [])
+                }
+              >
+                <option value="products">Products</option>
+                {(categories.data || [])
+                  .filter((category) => category.id !== "products")
+                  .map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
         </div>
         <fieldset className="merch-repeat">
           <legend>Product images</legend>
@@ -609,7 +606,7 @@ export function ProductEditor({
           </div>
         </fieldset>
         <fieldset className="merch-repeat">
-          <legend>Pack sizes and stock</legend>
+          <legend>Pack sizes and pricing</legend>
           {(p.variants || []).map((v, i) => (
             <div className="merch-variant-row" key={i}>
               <input
@@ -660,21 +657,6 @@ export function ProductEditor({
                   }
                 />
               </label>
-              <label>
-                Stock
-                <input
-                  required
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={v.stock}
-                  onChange={(e) =>
-                    editRow<Variant>("variants", i, {
-                      stock: Number(e.target.value),
-                    })
-                  }
-                />
-              </label>
               <button
                 type="button"
                 onClick={() => remove("variants", i)}
@@ -707,77 +689,17 @@ export function ProductEditor({
         </div>
         {textGroup("precautions", "Safety Precautions")}
         <h3>Usage &amp; Dosage</h3>
-        <fieldset className="merch-repeat">
-          <legend>Dosage table</legend>
-          {(p.dosages || []).map((row, i) => (
-            <div className="merch-dosage-row" key={i}>
-              <input
-                placeholder="Crop category"
-                aria-label="Crop category"
-                value={row.cropCategory}
-                onChange={(e) =>
-                  editRow<Dosage>("dosages", i, {
-                    cropCategory: e.target.value,
-                  })
-                }
-              />
-              <input
-                placeholder="Target crops"
-                aria-label="Target crops"
-                value={row.majorTargetCrops}
-                onChange={(e) =>
-                  editRow<Dosage>("dosages", i, {
-                    majorTargetCrops: e.target.value,
-                  })
-                }
-              />
-              <input
-                placeholder="Target pests or diseases"
-                aria-label="Target pests or diseases"
-                value={row.targetPests}
-                onChange={(e) =>
-                  editRow<Dosage>("dosages", i, {
-                    targetPests: e.target.value,
-                  })
-                }
-              />
-              <input
-                placeholder="Dosage per acre"
-                aria-label="Dosage per acre"
-                value={row.dosagePerAcre}
-                onChange={(e) =>
-                  editRow<Dosage>("dosages", i, {
-                    dosagePerAcre: e.target.value,
-                  })
-                }
-              />
-              <input
-                placeholder="Water per acre"
-                aria-label="Water per acre"
-                value={row.waterPerAcre}
-                onChange={(e) =>
-                  editRow<Dosage>("dosages", i, {
-                    waterPerAcre: e.target.value,
-                  })
-                }
-              />
-              <button
-                type="button"
-                onClick={() => remove("dosages", i)}
-                aria-label="Remove dosage row"
-              >
-                <Trash2 size={17} />
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            className="merch-add-row"
-            onClick={() => append("dosages", emptyDosage())}
-          >
-            <Plus size={16} /> Add dosage row
-          </button>
-        </fieldset>
+        <div className="merch-form-grid">
+          <label className="merch-wide">
+            Dosage guidance
+            <textarea
+              rows={5}
+              maxLength={12000}
+              value={details.dosageGuidance ?? ""}
+              onChange={(e) => setDetail("dosageGuidance", e.target.value)}
+            />
+          </label>
+        </div>
         {textGroup("sprayTimes", "Best Time to Spray")}
         <h3>Product Trust Passport</h3>
         <div className="merch-form-grid">
@@ -834,30 +756,6 @@ export function ProductEditor({
           {detailText("howItWorks", "How It Works")}
         </div>
         {textGroup("benefits", "Key Benefits")}
-        <div className="merch-form-grid">
-          <label className="merch-wide">
-            Approved crops
-            <select
-              multiple
-              size={5}
-              value={p.cropTags || []}
-              onChange={(e) =>
-                set(
-                  "cropTags",
-                  [...e.currentTarget.selectedOptions].map(
-                    (option) => option.value,
-                  ),
-                )
-              }
-            >
-              {crops.map((crop) => (
-                <option key={crop.id} value={crop.slug}>
-                  {crop.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
         {faqRows()}
       </div>
       <div className="merch-editor-footer">
@@ -1060,7 +958,7 @@ function SectionProducts({ section }: { section: string }) {
                     onClick={() =>
                       setEditing({
                         ...p,
-                        mainSection: p.mainSection || section,
+                        mainSection: placementOf(p).section || section,
                         subCategory:
                           p.subCategory ||
                           (section === "categories"

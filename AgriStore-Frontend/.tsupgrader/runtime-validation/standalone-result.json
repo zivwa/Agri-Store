@@ -1,0 +1,97 @@
+{
+  "planHash": "71c42ed9471ae59827f81f781ba1acc96fb450c6452a2be7bd0a316ad66f305e",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-11-30T13:07:49.2675137Z",
+  "retryCount": 1,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E agristore-frontend@1.0.0 build\r\n\u003E tsc -b \u0026\u0026 vite build\r\n\r\n\u001B[36mvite v7.3.8 \u001B[32mbuilding client environment for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\u001B[32m\u2713\u001B[39m 1746 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\n\u001B[2mdist/\u001B[22m\u001B[32mindex.html                 \u001B[39m\u001B[1m\u001B[2m  0.64 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:   0.39 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[35massets/index-DuLckli4.css  \u001B[39m\u001B[1m\u001B[2m250.83 kB\u001B[22m\u001B[1m\u001B[22m\u001B[2m \u2502 gzip:  46.42 kB\u001B[22m\r\n\u001B[2mdist/\u001B[22m\u001B[36massets/index-VTN9t6zL.js   \u001B[39m\u001B[1m\u001B[33m809.26 kB\u001B[39m\u001B[22m\u001B[2m \u2502 gzip: 243.65 kB\u001B[22m\r\n\u001B[33m\r\n(!) Some chunks are larger than 500 kB after minification. Consider:\r\n- Using dynamic import() to code-split the application\r\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\r\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001B[39m\r\n\u001B[32m\u2713 built in 9.92s\u001B[39m\r\n",
+        "durationMs": 26004
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": false,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 1,
+        "outputSample": "\r\n\u003E agristore-frontend@1.0.0 test\r\n\u003E node --test tests/*.test.mjs\r\n\r\nTAP version 13\r\n# node:internal/modules/esm/get_format:219\r\n#   throw new ERR_UNKNOWN_FILE_EXTENSION(ext, filepath);\r\n#         ^\r\n# TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension \u0022.ts\u0022 for D:\\\\Agri Final\\\\AgriStore-Frontend\\\\src\\\\lib\\\\cart.ts\r\n#     at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:219:9)\r\n#     at defaultGetFormat (node:internal/modules/esm/get_format:245:36)\r\n#     at defaultLoad (node:internal/modules/esm/load:120:22)\r\n#     at async ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:514:32) {\r\n#   code: \u0027ERR_UNKNOWN_FILE_EXTENSION\u0027\r\n# }\r\n# Node.js v22.14.0\r\n# Subtest: tests\\\\commerce.test.mjs\r\nnot ok 1 - tests\\\\commerce.test.mjs\r\n  ---\r\n  duration_ms: 315.0884\r\n  location: \u0027D:\\\\Agri Final\\\\AgriStore-Frontend\\\\tests\\\\commerce.test.mjs:1:1\u0027\r\n  failureType: \u0027testCodeFailure\u0027\r\n  exitCode: 1\r\n  signal: ~\r\n  error: \u0027test failed\u0027\r\n  code: \u0027ERR_TEST_FAILURE\u0027\r\n  ...\r\n# node:internal/modules/esm/get_format:219\r\n#   throw new ERR_UNKNOWN_FILE_EXTENSION(ext, filepath);\r\n#         ^\r\n# TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension \u0022.ts\u0022 for D:\\\\Agri Final\\\\AgriStore-Frontend\\\\src\\\\lib\\\\media.ts\r\n#     at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:219:9)\r\n#     at defaultGetFormat (node:internal/modules/esm/get_format:245:36)\r\n#     at defaultLoad (node:internal/modules/esm/load:120:22)\r\n#     at async ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:514:32) {\r\n#   code: \u0027ERR_UNKNOWN_FILE_EXTENSION\u0027\r\n# }\r\n# Node.js v22.14.0\r\n# Subtest: tests\\\\images.test.mjs\r\nnot ok 2 - tests\\\\images.test.mjs\r\n  ---\r\n  duration_ms: 311.5547\r\n  location: \u0027D:\\\\Agri Final\\\\AgriStore-Frontend\\\\tests\\\\images.test.mjs:1:1\u0027\r\n  failureType: \u0027testCodeFailure\u0027\r\n  exitCode: 1\r\n  signal: ~\r\n  error: \u0027test failed\u0027\r\n  code: \u0027ERR_TEST_FAILURE\u0027\r\n  ...\r\n# node:internal/modules/esm/get_format:219\r\n#   throw new ERR_UNKNOWN_FILE_EXTENSION(ext, filepath);\r\n#         ^\r\n# TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension \u0022.ts\u0022 for D:\\\\Agri Final\\\\AgriStore-Frontend\\\\src\\\\lib\\\\placement.ts\r\n#     at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:219:9)\r\n#     at defaultGetFormat (node:internal/modules/esm/get_format:245:36)\r\n#     at defaultLoad (node:internal/modules/esm/load:120:22)\r\n#     at async ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:514:32) {\r\n#   code: \u0027ERR_UNKNOWN_FILE_EXTENSION\u0027\r\n# }\r\n# Node.js v22.14.0\r\n# Subtest: tests\\\\placement.test.mjs\r\nnot ok 3 - tests\\\\placement.test.mjs\r\n  ---\r\n  duration_ms: 326.2064\r\n  location: \u0027D:\\\\Agri Final\\\\AgriStore-Frontend\\\\tests\\\\placement.test.mjs:1:1\u0027\r\n  failureType: \u0027testCodeFailure\u0027\r\n  exitCode: 1\r\n  signal: ~\r\n  error: \u0027test failed\u0027\r\n  code: \u0027ERR_TEST_FAILURE\u0027\r\n  ...\r\n1..3\r\n# tests 3\r\n# suites 0\r\n# pass 0\r\n# fail 3\r\n# cancelled 0\r\n# skipped 0\r\n# todo 0\r\n# duration_ms 398.5201\r\n",
+        "durationMs": 2743,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      },
+      {
+        "name": "home-route-serves",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#005322\u0022 /\u003E\r\n    \u003Cmeta\r\n      name=\u0022description\u0022\r\n      content=\u0022AgriStore agricultural inputs, crop solutions and your personal farming companion.\u0022\r\n    /\u003E\r\n    \u003Ctitle\u003EAgriStore | Better Crops. Healthier Tomorrow.\u003C/title\u003E\r\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx?t=1796044031336\u0022\u003E\u003C/script\u003E\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n",
+        "durationMs": 181
+      }
+    ],
+    "executions": [
+      {
+        "source": "production-build",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "D:\\Agri Final\\AgriStore-Frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "D:\\Agri Final\\AgriStore-Frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "home-route-serves",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "dev"
+        ],
+        "cwd": "D:\\Agri Final\\AgriStore-Frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

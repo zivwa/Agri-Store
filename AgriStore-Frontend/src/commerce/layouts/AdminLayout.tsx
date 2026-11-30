@@ -79,14 +79,17 @@ export default function AdminLayout() {
               {to === "/admin/products" && productsOpen && (
                 <div className="admin-subnav" aria-label="Product sections">
                   {[
-                    ["categories", "Categories"],
                     ["pest", "Pest Control"],
                     ["kits", "Complete Crop Kit"],
                     ["store", "Store"],
-                    ["npk-store", "N.P.K Store"],
-                    ["store-seeds", "Store Seeds"],
+                    ["seeds", "Seeds"],
+                    ["insecticides", "Insecticides"],
+                    ["fungicides", "Fungicides"],
+                    ["herbicides", "Herbicides"],
+                    ["growth-promoters", "Growth Promoters"],
+                    ["nutrients", "Nutrients"],
+                    ["npk-micronutrients", "NPK & Micronutrients"],
                     ["organic", "Organic and Natural Farming"],
-                    ["nutrients", "Nutrient Management"],
                   ].map(([id, name]) => (
                     <NavLink key={id} to={`/admin/products/sections/${id}`}>
                       {name}

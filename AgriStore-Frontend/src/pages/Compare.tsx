@@ -58,7 +58,11 @@ export function Compare() {
                 ["Pack Size", (p: any) => p.pack],
                 ["Rating", (p: any) => p.rating + " / 5"],
                 ["Crops", (p: any) => p.crop.join(", ")],
-                ["Stock", (p: any) => p.stock + " " + t("available")],
+                [
+                  "Stock",
+                  (p: any) =>
+                    p.stock == null ? "—" : p.stock + " " + t("available"),
+                ],
               ].map(([label, get]) => (
                 <tr key={label as string}>
                   <th>{t(label as string)}</th>

@@ -203,12 +203,19 @@ public class MerchandisingController {
    "/api/v1/media/asset?path=" + java.net.URLEncoder.encode(objectName,java.nio.charset.StandardCharsets.UTF_8);
   return Map.of("url",url,"contentType",mime);
  }
- private static final Map<String,String> PRODUCT_FOLDERS = Map.of(
-  "pest","pest-control","kits","crop-kits","categories","categories","store","store",
-  "npk-store","npk-store","store-seeds","store-seeds","organic","organic","nutrients","nutrients");
+ private static final Map<String,String> PRODUCT_FOLDERS = Map.ofEntries(
+  Map.entry("pest","pest-control"),Map.entry("kits","crop-kits"),
+  Map.entry("categories","categories"),Map.entry("store","store"),
+  Map.entry("npk-store","npk-store"),Map.entry("store-seeds","store-seeds"),
+  Map.entry("organic","organic"),Map.entry("nutrients","nutrients"),
+  Map.entry("seeds","seeds"),Map.entry("insecticides","insecticides"),
+  Map.entry("fungicides","fungicides"),Map.entry("herbicides","herbicides"),
+  Map.entry("growth-promoters","growth-promoters"),
+  Map.entry("npk-micronutrients","npk-micronutrients"));
  private static final Map<String,String> CATEGORY_FOLDERS=Map.of(
   "seeds","Seeds","insecticides","Insecticides","fungicides","Fungicides","herbicides","Herbicides",
-  "growth-promoters","Growth Promoters","nutrients","Nutrients","npk","N.P.K");
+  "growth-promoters","Growth Promoters","nutrients","Nutrients","npk","N.P.K",
+  "npk-micronutrients","N.P.K");
  private String folderSegment(String value){
   String name=value==null?"":value.trim();
   store.require(name.matches("[\\p{L}\\p{N}][\\p{L}\\p{N} ._-]{0,79}")&&!name.endsWith("."),"Use a folder name with up to 80 letters, numbers, spaces, dots, hyphens or underscores");
@@ -236,6 +243,8 @@ public class MerchandisingController {
      store.require(store.pestBelongsToCrop(pest,crop),"Choose a pest linked to the crop");
      yield "Pest control/"+cropFolder(crop)+"/"+folderSegment(pest(pest).name())+"/"+folderSegment(product);
     }
+    case "seeds","insecticides","fungicides","herbicides","growth-promoters","npk-micronutrients" ->
+     "Categories/"+folderSegment(CATEGORY_FOLDERS.get(section))+"/"+folderSegment(product);
     case "nutrients" -> "Crop Nutrition/"+folderSegment(product);
     case "organic" -> "Organic and Natural Farming Kit/"+folderSegment(product);
     case "store","npk-store","store-seeds" -> "Store/"+folderSegment(product);

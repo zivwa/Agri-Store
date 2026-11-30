@@ -6,7 +6,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { products as storefrontProducts } from "../data/catalogue";
+import {
+  categories as fallbackCategories,
+  products as storefrontProducts,
+} from "../data/catalogue";
 import type { Product } from "../types";
 import { api, resolveMediaUrl } from "../commerce/services/api";
 import type {
@@ -15,9 +18,16 @@ import type {
   Product as ApiProduct,
 } from "../commerce/types/catalog";
 
-type Category = { id: string; name: string };
+type Category = { id: string; name: string; slug: string; sortOrder: number };
 const Catalogue = createContext({
   products: storefrontProducts,
+  categories: fallbackCategories.map((name, sortOrder) => ({
+    id: name,
+    name,
+    slug: name,
+    sortOrder,
+  })),
+  categoriesReady: false,
   byId: new Map<string, ApiProduct>(),
   crops: [] as Crop[],
   pests: [] as Pest[],
@@ -28,6 +38,13 @@ const Catalogue = createContext({
 export function CatalogueProvider({ children }: { children: ReactNode }) {
   const [catalogue, setCatalogue] = useState(() => ({
     products: storefrontProducts,
+    categories: fallbackCategories.map((name, sortOrder) => ({
+      id: name,
+      name,
+      slug: name,
+      sortOrder,
+    })),
+    categoriesReady: false,
     byId: new Map<string, ApiProduct>(),
     crops: [] as Crop[],
     pests: [] as Pest[],
@@ -57,6 +74,8 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       if (!controller.signal.aborted)
         setCatalogue((previous) => ({
           ...previous,
+          categories,
+          categoriesReady: true,
           crops,
           pests,
           careReady: cropRecords !== null && pestRecords !== null,
@@ -132,6 +151,8 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       if (!controller.signal.aborted)
         setCatalogue({
           products,
+          categories,
+          categoriesReady: true,
           byId,
           crops,
           pests,

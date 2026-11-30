@@ -27,47 +27,46 @@
   position: relative;
   padding-top: 7px;
 }
-.thumbnails {
-  position: absolute;
-  top: 7px;
-  bottom: 0;
-  left: 0;
-  width: 70px;
+.main-product-image {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 7px;
-  overflow-y: auto;
-}
-.thumbnails button {
-  border-radius: 9px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  padding: 1px;
-  height: 61px;
   width: 100%;
-  flex-shrink: 0;
+  border-radius: 17px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  align-self: start;
 }
-.thumbnails button.active {
-  outline: 2px solid var(--accent-yellow);
-  outline-offset: 1px;
+.product-image-slide {
+  display: grid;
+  place-items: center;
+  flex: 0 0 100%;
+  aspect-ratio: 330/380;
+  scroll-snap-align: start;
 }
-.thumbnails img {
+.product-image-slide img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.main-product-image {
-  position: relative;
-  width: calc(100% - 84px);
-  margin-left: 84px;
-  border-radius: 17px;
-  overflow: hidden;
-  align-self: start;
+.product-image-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 0;
 }
-.main-product-image > img {
-  width: 100%;
-  aspect-ratio: 330/380;
-  object-fit: cover;
+.product-image-indicators button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--border);
+}
+.product-image-indicators button.active {
+  background: var(--primary-dark);
 }
 .zoom-button {
   position: absolute;
@@ -82,7 +81,7 @@
 }
 .watch-video {
   position: absolute;
-  bottom: 12px;
+  bottom: 39px;
   left: 15px;
   background: color-mix(in srgb, var(--primary-dark) 74%, transparent);
   color: var(--text-on-dark);
@@ -119,6 +118,7 @@
 }
 .product-tagline {
   font-size: 13px;
+  font-weight: 900;
   color: var(--muted);
   margin: 5px 0 9px;
 }
@@ -259,37 +259,12 @@
 .buy-controls > .button svg {
   width: 24px;
 }
-.delivery-benefits {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-.delivery-benefits > span {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  min-width: 0;
-  gap: 6px;
-  border-right: 1px solid var(--border);
-  padding-right: 8px;
-  font-size: 10px;
-}
-.delivery-benefits > span:last-child {
-  border: 0;
-  padding: 0;
-}
-.delivery-benefits svg {
-  color: var(--agri-ink);
-  width: 27px;
-  height: 27px;
-}
-.delivery-benefits small {
+.delivery-benefits-image {
   display: block;
-  font-size: 9px;
-  line-height: 1.15;
-  margin-top: 2px;
+  width: 100%;
+  max-width: 450px;
+  height: auto;
+  margin: 16px auto 0;
 }
 .passport-panel {
   background: var(--background-cream);
@@ -788,7 +763,7 @@
   font-size: 12px;
   margin-top: 12px;
 }
-.isabion-page .main-product-image > img {
+.isabion-page .product-image-slide {
   aspect-ratio: 397/316;
 }
 .isabion-page .product-top {

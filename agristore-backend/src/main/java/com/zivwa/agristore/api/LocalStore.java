@@ -50,7 +50,7 @@ public class LocalStore {
   Set<String> removedDemoIds=new HashSet<>();
   if(data.get("products") instanceof List<?> products){
    List<Models.Product> retained=new ArrayList<>();
-   for(Object p:products){var item=mapper.convertValue(p,Models.Product.class);if(demoProduct(item)){removedDemoIds.add(item.id());continue;}retained.add(item);catalog.saveProduct(item.id(),item);catalog.updateStock(item.id(),item.availableStock());}
+   for(Object p:products){var item=mapper.convertValue(p,Models.Product.class);if(demoProduct(item)){removedDemoIds.add(item.id());continue;}retained.add(item);catalog.saveProduct(item.id(),item);if(item.availableStock()!=null)catalog.updateStock(item.id(),item.availableStock());}
    data.put("products",retained);
   }
   if(!removedDemoIds.isEmpty())for(var cart:map("carts").entrySet()){

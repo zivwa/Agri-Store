@@ -482,7 +482,10 @@ export function ProductDetailPage() {
         const lines = guestCart(),
           current = lines.find((i) => i.product.id === p.id);
         const total = (current?.quantity ?? 0) + quantity;
-        if (total > p.availableStock || total > 99)
+        if (
+          (p.availableStock != null && total > p.availableStock) ||
+          total > 99
+        )
           throw new Error("Requested quantity exceeds available stock.");
         if (current) current.quantity = total;
         else lines.push({ product: p, quantity });
@@ -520,16 +523,18 @@ export function ProductDetailPage() {
             <p className="detail-price">{money(p.pricePaise)}</p>
             <p>{p.description}</p>
             <p>
-              {p.active && p.availableStock > 0
-                ? `${p.availableStock} ${t("available")}`
-                : t("Out of stock")}
+              {!p.active || p.availableStock === 0
+                ? t("Out of stock")
+                : p.availableStock == null
+                  ? t("Available")
+                  : `${p.availableStock} ${t("available")}`}
             </p>
             <label className="quantity-label">
               {t("Quantity")}
               <input
                 type="number"
                 min={1}
-                max={Math.min(p.availableStock, 99)}
+                max={Math.min(p.availableStock ?? 99, 99)}
                 value={quantity}
                 onChange={(e) => setQuantity(Number(e.target.value))}
               />
@@ -541,7 +546,8 @@ export function ProductDetailPage() {
                 !p.active ||
                 quantity < 1 ||
                 !Number.isInteger(quantity) ||
-                quantity > Math.min(p.availableStock, 99)
+                (p.availableStock != null &&
+                  quantity > Math.min(p.availableStock, 99))
               }
               onClick={add}
             >
@@ -669,8 +675,9 @@ export function CartPage() {
                         <h2>{l.product.name}</h2>
                       </Link>
                       <p>
-                        {money(l.product.pricePaise)} each ·{" "}
-                        {l.product.availableStock} {t("in stock")}
+                        {money(l.product.pricePaise)} each
+                        {l.product.availableStock != null &&
+                          ` · ${l.product.availableStock} ${t("in stock")}`}
                       </p>
                     </div>
                     <div className="quantity-controls">
@@ -686,7 +693,9 @@ export function CartPage() {
                         aria-label={`${t("Increase")} ${l.product.name}`}
                         disabled={
                           busy ||
-                          l.quantity >= Math.min(l.product.availableStock, 99)
+                          (l.product.availableStock != null &&
+                            l.quantity >=
+                              Math.min(l.product.availableStock, 99))
                         }
                         onClick={() => update(l.product.id, l.quantity + 1)}
                       >

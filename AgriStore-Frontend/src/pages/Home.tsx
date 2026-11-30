@@ -331,7 +331,7 @@ function PromotionCarousel({ showClips = false }: { showClips?: boolean }) {
             direction: "forward",
           }));
       },
-      showClips ? 10000 : 6000,
+      showClips ? 10000 : 2000,
     );
     return () => window.clearInterval(timer);
   }, [rotating, slide.index, count, showClips]);

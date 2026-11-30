@@ -99,7 +99,7 @@ export function ProductCollectionRows({
             (product) =>
               product.category === "Seeds" &&
               !product.demo &&
-              product.stock > 0,
+              (product.stock == null || product.stock > 0),
           )}
         />
       )}
@@ -115,7 +115,9 @@ export function MoreProductsGrid({
   const { t } = useLanguage();
   const moreProducts = products.filter(
     (product) =>
-      product.id !== currentProductId && !product.demo && product.stock > 0,
+      product.id !== currentProductId &&
+      !product.demo &&
+      (product.stock == null || product.stock > 0),
   );
 
   return (

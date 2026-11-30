@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { addToCart, setCartQuantity, cartTotals } from "../src/lib/cart.ts";
 import {
   matchesCategory,
+  matchesCategoryId,
   matchesCrop,
   matchesStage,
 } from "../src/lib/catalogue.ts";
@@ -28,6 +29,13 @@ test("repeated additions merge and cannot exceed available stock", () => {
   cart = addToCart(cart, product, 4);
   assert.equal(cart.length, 1);
   assert.equal(cart[0].quantity, 5);
+});
+test("products without tracked stock can be added repeatedly", () => {
+  const untrackedProduct = { ...product, stock: null };
+  let cart = addToCart([], untrackedProduct, 4);
+  cart = addToCart(cart, untrackedProduct, 4);
+  assert.equal(cart.length, 1);
+  assert.equal(cart[0].quantity, 8);
 });
 test("removing one pack does not remove another pack of the same product", () => {
   let cart = addToCart([], product, 1, "100 ml", 425);
@@ -55,6 +63,12 @@ test("category links recognize fertilizer and crop protection aliases", () => {
     true,
   );
   assert.equal(matchesCategory(product, "Seeds"), false);
+});
+test("category ID filters include only products assigned to the selected category", () => {
+  const seeds = { categoryIds: ["seeds", "organic-natural"] };
+  assert.equal(matchesCategoryId(seeds, "seeds"), true);
+  assert.equal(matchesCategoryId(seeds, "insecticides"), false);
+  assert.equal(matchesCategoryId(undefined, "seeds"), false);
 });
 test("crop and stage links select relevant catalogue data", () => {
   assert.equal(matchesCrop(product, "Rice"), true);

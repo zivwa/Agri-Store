@@ -17,27 +17,39 @@ import {
   Languages,
   X,
 } from "lucide-react";
-import { asset, categories } from "../data/catalogue";
+import { asset, categories as fallbackCategories } from "../data/catalogue";
+import { useCatalogue } from "../context/Catalogue";
 import { useStore } from "../context/Store";
 import { useLanguage } from "../context/Language";
 import { DeliveryWeather } from "./DeliveryWeather";
 
-const categoryImages = [
-  "/assets/category-seeds.jpeg",
-  "/assets/category-insecticides.jpeg",
-  "/assets/category-fungicides.jpeg",
-  "/assets/category-herbicides.jpeg",
-  "/assets/category-growth-promoters.jpeg",
-  "/assets/category-nutrients.jpeg",
-  "/assets/category-npk.jpeg",
-  asset("feature-kits"),
-];
+const categoryImages: Record<string, string> = {
+  seeds: "/assets/category-seeds.jpeg",
+  insecticides: "/assets/category-insecticides.jpeg",
+  fungicides: "/assets/category-fungicides.jpeg",
+  herbicides: "/assets/category-herbicides.jpeg",
+  "growth-promoters": "/assets/category-growth-promoters.jpeg",
+  nutrients: "/assets/category-nutrients.jpeg",
+  npk: "/assets/category-npk.jpeg",
+  "crop-kits": asset("feature-kits"),
+};
 
 export default function Header() {
   const { language, setLanguage, t } = useLanguage();
   const store = useStore(),
     navigate = useNavigate(),
     location = useLocation();
+  const { categories: catalogueCategories, categoriesReady } = useCatalogue();
+  const hasCatalogueCategories =
+    categoriesReady && catalogueCategories.length > 0;
+  const categories = catalogueCategories.length
+    ? catalogueCategories
+    : fallbackCategories.map((name) => ({ id: name, name, slug: name }));
+  const categoryHref = (category: { id: string; name: string }) =>
+    "/shop?" +
+    (hasCatalogueCategories
+      ? "categoryId=" + encodeURIComponent(category.id)
+      : "category=" + encodeURIComponent(category.name));
   const [search, setSearch] = useState(""),
     [menu, setMenu] = useState(false),
     [mobile, setMobile] = useState(false);
@@ -148,18 +160,16 @@ export default function Header() {
               </button>
               {menu && (
                 <div className="category-dropdown">
-                  {categories
-                    .filter((c) => c !== "Irrigation" && c !== "Farm Tools")
-                    .map((c) => (
-                      <Link
-                        key={c}
-                        to={"/shop?category=" + encodeURIComponent(c)}
-                        onClick={closeMenus}
-                      >
-                        <Sprout size={16} />
-                        {t(c)}
-                      </Link>
-                    ))}
+                  {categories.map((category) => (
+                    <Link
+                      key={category.id}
+                      to={categoryHref(category)}
+                      onClick={closeMenus}
+                    >
+                      <Sprout size={16} />
+                      {t(category.name)}
+                    </Link>
+                  ))}
                   <Link to="/support" onClick={closeMenus}>
                     {t("Help & Support")}
                   </Link>
@@ -228,42 +238,19 @@ export default function Header() {
         </div>
         {!["/support", "/my-farm"].includes(location.pathname) && (
           <div className="category-strip">
-            {[
-              "Seeds",
-              "Insecticides",
-              "Fungicides",
-              "Herbicides",
-              "Growth Promoters",
-              "Nutrients",
-              "NPK & Micronutrients",
-              "Crop Kits",
-            ].map((c, i) => (
-              <Link
-                to={
-                  c === "Crop Kits"
-                    ? "/crop-solutions"
-                    : "/shop?category=" +
-                      encodeURIComponent(
-                        [
-                          "Seeds",
-                          "Pest Management",
-                          "Disease Control",
-                          "Pest Management",
-                          "Growth Promoters",
-                          "Crop Nutrition",
-                          "Crop Nutrition",
-                        ][i],
-                      )
-                }
-                key={c}
-              >
+            {categories.map((category) => (
+              <Link to={categoryHref(category)} key={category.id}>
                 <span className="category-icon">
-                  <ResilientImage
-                    src={categoryImages[i]}
-                    alt=""
-                  />
+                  {categoryImages[category.id] ? (
+                    <ResilientImage
+                      src={categoryImages[category.id]}
+                      alt=""
+                    />
+                  ) : (
+                    <Sprout size={18} aria-hidden="true" />
+                  )}
                 </span>
-                <b>{t(c)}</b>
+                <b>{t(category.name)}</b>
               </Link>
             ))}
           </div>

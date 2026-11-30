@@ -109,7 +109,7 @@ export default function CropSolutions() {
   const stageProducts = products.filter(
     (product) =>
       matchesCrop(product, selected) &&
-      product.stock > 0 &&
+      (product.stock == null || product.stock > 0) &&
       !product.demo &&
       !!activeStage &&
       matchesStage(product, activeStage.catalogueStage),

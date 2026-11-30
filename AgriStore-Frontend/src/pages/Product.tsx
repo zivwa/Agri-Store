@@ -1,5 +1,5 @@
 import { ResilientImage } from "../components/ResilientImage";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   Heart,
@@ -7,8 +7,6 @@ import {
   Minus,
   Plus,
   ShieldCheck,
-  Truck,
-  PackageCheck,
   CheckCircle,
   TriangleAlert,
   FileText,
@@ -49,6 +47,7 @@ function ProductDetails({ id }: { id?: string }) {
     [zoom, setZoom] = useState(false),
     [activeFaq, setActiveFaq] = useState<number | null>(null),
     [video, setVideo] = useState(false);
+  const imageTrack = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!zoom && !video) return;
     const previous = document.activeElement as HTMLElement | null;
@@ -129,7 +128,8 @@ function ProductDetails({ id }: { id?: string }) {
   const selectedPack: ProductPack =
     packs.find((option) => option.pack === pack) ?? p;
   const { pack: packName, price, mrp, sample } = selectedPack;
-  const stock = selectedPack.stock ?? p.stock;
+  const stock =
+    selectedPack.stock === undefined ? p.stock : selectedPack.stock;
   const showMrp = mrp !== undefined && mrp > price;
   const discount = showMrp ? Math.round(((mrp - price) / mrp) * 100) : 0;
   const referenceGallery = saved
@@ -148,8 +148,16 @@ function ProductDetails({ id }: { id?: string }) {
           : []),
       ];
   const selectedImage = gallery[thumb] ?? gallery[0];
+  function scrollToImage(index: number) {
+    const track = imageTrack.current;
+    if (!track) return;
+    track.scrollTo({
+      left: index * track.clientWidth,
+      behavior: "smooth",
+    });
+  }
   async function add(buy = false) {
-    if (sample || stock < quantity) return;
+    if (sample || (stock != null && stock < quantity)) return;
     const added = await store.add(p!, quantity, packName, price);
     if (buy && added) navigate("/cart?checkout=true");
   }
@@ -207,23 +215,25 @@ function ProductDetails({ id }: { id?: string }) {
       <div className="product-top">
         <section className="product-gallery">
           <div className="product-image-row">
-            <div className="thumbnails">
+            <div
+              className="main-product-image"
+              ref={imageTrack}
+              onScroll={(event) => {
+                const index = Math.round(
+                  event.currentTarget.scrollLeft /
+                    event.currentTarget.clientWidth,
+                );
+                setThumb((current) => (current === index ? current : index));
+              }}
+            >
               {gallery.map((url, i) => (
-                <button
-                  key={i}
-                  aria-label={t("View product image") + " " + (i + 1)}
-                  className={thumb === i ? "active" : ""}
-                  onClick={() => setThumb(i)}
-                >
-                  <ResilientImage src={url} alt="" />
-                </button>
+                <div className="product-image-slide" key={i}>
+                  <ResilientImage
+                    src={url}
+                    alt={p.name + " " + t("product image") + " " + (i + 1)}
+                  />
+                </div>
               ))}
-            </div>
-            <div className="main-product-image">
-              <ResilientImage
-                src={selectedImage}
-                alt={p.name + " " + t("product image")}
-              />
               <button
                 className="zoom-button"
                 aria-label="Enlarge product image"
@@ -237,6 +247,24 @@ function ProductDetails({ id }: { id?: string }) {
                 </button>
               )}
             </div>
+            {gallery.length > 1 && (
+              <div
+                className="product-image-indicators"
+                role="group"
+                aria-label={t("Product images")}
+              >
+                {gallery.map((_, i) => (
+                  <button
+                    type="button"
+                    key={i}
+                    aria-label={t("View product image") + " " + (i + 1)}
+                    aria-current={thumb === i ? "true" : undefined}
+                    className={thumb === i ? "active" : ""}
+                    onClick={() => scrollToImage(i)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
           {faqs.length > 0 && (
             <section className="product-faq-strip" aria-label="Product FAQs">
@@ -344,7 +372,7 @@ function ProductDetails({ id }: { id?: string }) {
               <b>{quantity}</b>
               <button
                 aria-label={t("Increase quantity")}
-                disabled={quantity >= stock}
+                disabled={stock != null && quantity >= stock}
                 onClick={() => setQuantity(quantity + 1)}
               >
                 <Plus size={19} />
@@ -352,7 +380,7 @@ function ProductDetails({ id }: { id?: string }) {
             </div>
             <button
               className="button green"
-              disabled={sample || stock < quantity}
+              disabled={sample || (stock != null && stock < quantity)}
               onClick={() => add()}
             >
               <ShoppingCart />
@@ -360,30 +388,19 @@ function ProductDetails({ id }: { id?: string }) {
             </button>
             <button
               className="button orange"
-              disabled={sample || stock < quantity}
+              disabled={sample || (stock != null && stock < quantity)}
               onClick={() => add(true)}
             >
               ϟ &nbsp; {t("Buy Now")}
             </button>
           </div>
-          <div className="delivery-benefits">
-            {[
-              [Truck, "Delivery", "Check serviceable PIN"],
-              [PackageCheck, "Free Delivery", "On orders above ₹1,999"],
-              [ShieldCheck, "Secure", "Payments"],
-            ].map(([Icon, a, b]) => {
-              const I = Icon as typeof Truck;
-              return (
-                <span key={a as string}>
-                  <I />
-                  <span>
-                    <b>{t(a as string)}</b>
-                    <small>{t(b as string)}</small>
-                  </span>
-                </span>
-              );
-            })}
-          </div>
+          <ResilientImage
+            className="delivery-benefits-image"
+            src="/assets/delivery-benefits-banner.png"
+            alt="Delivery with serviceable PIN check, free delivery on orders above ₹1,999, and secure payments."
+            width={2172}
+            height={724}
+          />
           {isabion && (
             <button
               className="button outline share-button"

@@ -56,10 +56,10 @@
   transform: translateX(calc(-1 * var(--promotion-step)));
 }
 .promotion-track.forward {
-  animation: promotion-forward 480ms ease-in-out;
+  animation: promotion-forward 320ms ease-in-out;
 }
 .promotion-track.backward {
-  animation: promotion-backward 480ms ease-in-out;
+  animation: promotion-backward 320ms ease-in-out;
 }
 .promotion-carousel .promotion {
   display: flex;
@@ -116,7 +116,8 @@
 .crop-clip-card img {
   display: block;
   width: 100%;
-  height: auto;
+  height: clamp(110px, 12vw, 160px);
+  object-fit: cover;
 }
 .crop-clip-playback {
   position: absolute;

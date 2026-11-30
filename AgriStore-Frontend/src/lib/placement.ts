@@ -2,17 +2,26 @@ import type { Crop, Pest, Product } from "../commerce/types/catalog";
 
 export const sections: Record<string, { title: string; categoryId?: string }> =
   {
-    categories: { title: "Categories" },
     pest: { title: "Pest Control", categoryId: "pest-control" },
     kits: { title: "Complete Crop Kit", categoryId: "crop-kits" },
     store: { title: "Store", categoryId: "products" },
-    "npk-store": { title: "N.P.K Store", categoryId: "npk" },
-    "store-seeds": { title: "Store Seeds", categoryId: "seeds" },
+    seeds: { title: "Seeds", categoryId: "seeds" },
+    insecticides: { title: "Insecticides", categoryId: "insecticides" },
+    fungicides: { title: "Fungicides", categoryId: "fungicides" },
+    herbicides: { title: "Herbicides", categoryId: "herbicides" },
+    "growth-promoters": {
+      title: "Growth Promoters",
+      categoryId: "growth-promoters",
+    },
+    nutrients: { title: "Nutrients", categoryId: "nutrients" },
+    "npk-micronutrients": {
+      title: "NPK & Micronutrients",
+      categoryId: "npk",
+    },
     organic: {
       title: "Organic and Natural Farming",
       categoryId: "organic-natural",
     },
-    nutrients: { title: "Nutrient Management", categoryId: "nutrients" },
   };
 export const subcategories = [
   "Seeds",
@@ -94,18 +103,14 @@ export function pestsFor(crop: string, pests: Pest[]) {
 
 export function placementOf(product: Product): Placement {
   const section =
-    product.mainSection ||
+    (sections[product.mainSection ?? ""] ? product.mainSection : "") ||
     Object.entries(sections).find(
       ([, value]) =>
         value.categoryId &&
         value.categoryId !== "products" &&
         product.categoryIds.includes(value.categoryId),
     )?.[0] ||
-    (product.categoryIds.some((id) =>
-      subcategories.some((category) => category.id === id),
-    )
-      ? "categories"
-      : "store");
+    "store";
   return {
     section,
     type:

@@ -161,10 +161,6 @@
   .results-toolbar {
     gap: 5px;
   }
-  .category-tabs > button {
-    padding: 8px 10px;
-    font-size: 9px;
-  }
   .product-title {
     font-size: 12px;
   }
@@ -186,12 +182,6 @@
   }
   .product-gallery {
     gap: 10px;
-  }
-  .thumbnails {
-    width: 58px;
-  }
-  .thumbnails button {
-    height: 52px;
   }
   .product-details h1 {
     font-size: 21px;
@@ -1321,15 +1311,6 @@
     font-size: 11px;
     min-height: 29px;
   }
-  .category-tabs {
-    padding-bottom: 9px;
-    gap: 6px;
-  }
-  .category-tabs > button {
-    font-size: 10px;
-    padding: 9px 13px;
-    min-width: 100px;
-  }
   .product-page {
     padding: 10px 16px 0;
   }
@@ -1347,18 +1328,14 @@
     gap: 15px;
   }
   .main-product-image {
-    width: calc(100% - 80px);
-    margin-left: 80px;
-    max-width: 400px;
+    width: 100%;
+    margin-left: 0;
+    max-width: 100%;
   }
-  .thumbnails {
-    width: 65px;
-  }
-  .thumbnails button {
-    height: 65px;
-  }
-  .main-product-image > img {
+  .product-image-slide {
     max-height: 400px;
+  }
+  .product-image-slide img {
     object-fit: cover;
   }
   .passport-panel {
@@ -1413,15 +1390,6 @@
   .quantity-control > button {
     width: 32px;
     height: 32px;
-  }
-  .delivery-benefits {
-    gap: 10px;
-  }
-  .delivery-benefits > span {
-    font-size: 11px;
-  }
-  .delivery-benefits small {
-    font-size: 10px;
   }
   .passport-heading {
     padding: 12px 16px;
@@ -2406,10 +2374,6 @@
   .view-button {
     order: 4;
   }
-  .category-tabs > button {
-    font-size: 10px;
-    padding: 8px 11px;
-  }
   .product-page {
     padding: 9px 12px 0;
   }
@@ -2422,22 +2386,18 @@
     max-width: 390px;
   }
   .main-product-image {
-    width: calc(100% - 64px);
-    margin-left: 64px;
-  }
-  .thumbnails {
-    width: 54px;
-    gap: 8px;
-  }
-  .thumbnails button {
-    height: 52px;
+    width: 100%;
+    margin-left: 0;
   }
   .main-product-image {
     border-radius: 13px;
   }
-  .main-product-image > img {
+  .product-image-slide {
     height: 302px;
+    max-height: none;
     aspect-ratio: auto;
+  }
+  .product-image-slide img {
     object-fit: cover;
   }
   .watch-video {
@@ -2524,22 +2484,6 @@
     flex-basis: 44%;
     min-height: 42px;
     padding: 10px;
-  }
-  .delivery-benefits {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
-  .delivery-benefits > span {
-    width: 100%;
-    border: 0;
-    font-size: 11px;
-    padding: 0;
-  }
-  .delivery-benefits > span:last-child {
-    grid-column: 1 / -1;
-  }
-  .delivery-benefits small {
-    font-size: 10px;
   }
   .passport-heading {
     padding: 11px 12px;
@@ -3256,7 +3200,7 @@
   .toast,
   .product-actions,
   .buy-controls,
-  .thumbnails {
+  .product-image-indicators {
     display: none;
   }
   .standard-page,

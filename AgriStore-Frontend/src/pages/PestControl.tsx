@@ -1,7 +1,6 @@
 import { matchingGuideStages, withDayRanges } from "../lib/crop-stages";
 import { resolveMediaUrl } from "../commerce/services/api";
 import { useCatalogue } from "../context/Catalogue";
-import { PlacementFields } from "../components/PlacementFields";
 import { cropKey, matchesPlacement, pestsFor } from "../lib/placement";
 import { ResilientImage } from "../components/ResilientImage";
 import { useState } from "react";
@@ -268,30 +267,6 @@ export default function PestControl() {
                 </Link>
               )}
             </div>
-            <PlacementFields
-              value={branch}
-              crops={crops}
-              pests={pests}
-              filter
-              fixedSection
-              onChange={(selection) => {
-                const next = new URLSearchParams(params);
-                if (selection.crop !== branchCrop) {
-                  next.delete("issue");
-                  next.delete("stage");
-                  next.set(
-                    "crop",
-                    cropKey(selection.crop) === "chilly"
-                      ? "chilli"
-                      : selection.crop,
-                  );
-                }
-                if (selection.crop) next.set("placementCrop", selection.crop);
-                else next.delete("placementCrop");
-                next.set("pest", selection.pest);
-                setParams(next);
-              }}
-            />
             {relatedProducts.length > 0 ? (
               <>
                 <p className="pc-product-note">
@@ -307,14 +282,17 @@ export default function PestControl() {
                 </div>
               </>
             ) : (
-              <>
-                <p className="pc-empty">
-                  {text(
-                    "No crop protection products are listed in the catalogue for this selection.",
-                    "इस चयन के लिए कैटलॉग में फसल सुरक्षा उत्पाद उपलब्ध नहीं हैं।",
-                  )}
-                </p>
-              </>
+              <p className="pc-empty" role="status">
+                {selectedPest
+                  ? text(
+                      "No products are assigned to this crop and pest yet.",
+                      "इस फसल और कीट या रोग के लिए अभी कोई उत्पाद नहीं जोड़ा गया है।",
+                    )
+                  : text(
+                      "Select a pest or disease to see matching products.",
+                      "संबंधित उत्पाद देखने के लिए कीट या रोग चुनें।",
+                    )}
+              </p>
             )}
           </section>
         </>

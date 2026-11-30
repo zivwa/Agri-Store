@@ -19,13 +19,18 @@ import {
   List,
   Search,
 } from "lucide-react";
-import { categories, asset } from "../data/catalogue";
+import { categories as fallbackCategories, asset } from "../data/catalogue";
 import { useCatalogue } from "../context/Catalogue";
 import { farmingInputs } from "../data/farming-inputs";
 import { brandLogos, seedBrands } from "../data/brands";
 import { productCollections } from "../data/product-collections";
 import { BenefitsBanner, Hero, ProductCard } from "../components/ui";
-import { matchesCategory, matchesCrop, matchesStage } from "../lib/catalogue";
+import {
+  matchesCategory,
+  matchesCategoryId,
+  matchesCrop,
+  matchesStage,
+} from "../lib/catalogue";
 import { useLanguage } from "../context/Language";
 export default function Shop({
   kits = false,
@@ -35,7 +40,13 @@ export default function Shop({
   offers?: boolean;
 }) {
   const { t, language } = useLanguage();
-  const { products, byId, crops, pests } = useCatalogue();
+  const {
+    products,
+    byId,
+    categories: catalogueCategories,
+    crops,
+    pests,
+  } = useCatalogue();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { hash } = useLocation();
@@ -49,6 +60,7 @@ export default function Shop({
     [list, setList] = useState(false),
     [cropSearch, setCropSearch] = useState("");
   const section = params.get("section") ?? (kits ? "kits" : "");
+  const categoryId = params.get("categoryId") || "";
   const type = params.get("type") ?? "";
   const placementCrop = params.get("placementCrop") ?? "";
   const pest = params.get("pest") ?? "";
@@ -63,7 +75,16 @@ export default function Shop({
   );
   const category = kits
     ? "Crop Kits"
-    : params.get("category") || "All Products";
+    : categoryId
+      ? catalogueCategories.find(({ id }) => id === categoryId)?.name || ""
+      : params.get("category") || "All Products";
+  const categoryNames = useMemo(
+    () =>
+      catalogueCategories.length
+        ? catalogueCategories.map(({ name }) => name)
+        : fallbackCategories,
+    [catalogueCategories],
+  );
   const query = params.get("q") || "",
     brand = params.get("brand") || "",
     queryCrop = params.get("crop") || "",
@@ -105,7 +126,11 @@ export default function Shop({
                 );
               })()) &&
             (!farmingInput || p.farmingInput === farmingInput.id) &&
-            (section ? true : matchesCategory(p, category)) &&
+            (section
+              ? true
+              : categoryId
+                ? matchesCategoryId(byId.get(p.id), categoryId)
+                : matchesCategory(p, category)) &&
             matchesCrop(p, queryCrop) &&
             matchesStage(p, queryStage) &&
             (!selectedCategories.length ||
@@ -156,6 +181,7 @@ export default function Shop({
         ),
     [
       category,
+      categoryId,
       section,
       type,
       placementCrop,
@@ -204,14 +230,14 @@ export default function Shop({
   const categoryCounts = useMemo(
     () =>
       Object.fromEntries(
-        categories.map((categoryName) => [
+        categoryNames.map((categoryName) => [
           categoryName,
           products.filter((product) =>
             matchesCategory(product, categoryName),
           ).length,
         ]),
       ),
-    [products],
+    [products, categoryNames],
   );
   function clear() {
     setCrops([]);
@@ -305,9 +331,7 @@ export default function Shop({
             <summary>
               {t("Category")} <ChevronDown size={16} />
             </summary>
-            {categories
-              .filter((c) => c !== "Irrigation" && c !== "Farm Tools")
-              .map((c) => (
+            {categoryNames.map((c) => (
               <label key={c}>
                 <input
                   type="checkbox"
@@ -441,37 +465,6 @@ export default function Shop({
             }}
           />
 
-          <div className="category-tabs">
-            {[
-              "All Products",
-              ...categories.filter(
-                (c) =>
-                  ![
-                    "Disease Control",
-                    "Growth Promoters",
-                    "Irrigation",
-                    "Farm Tools",
-                  ].includes(c),
-              ),
-            ].map((c) => (
-              <button
-                key={c}
-                className={category === c ? "active" : ""}
-                onClick={() =>
-                  kits
-                    ? navigate(
-                        c === "All Products"
-                          ? "/shop"
-                          : "/shop?category=" + encodeURIComponent(c),
-                      )
-                    : setParams(c === "All Products" ? {} : { category: c })
-                }
-              >
-                {t(c === "Pest Management" ? "Pesticides" : c)}
-                {c === "All Products" ? " (2,584)" : ""}
-              </button>
-            ))}
-          </div>
           <div className="results-toolbar">
             <button
               className="mobile-filter button outline"

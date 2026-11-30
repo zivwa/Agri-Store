@@ -1,7 +1,8 @@
 import { products } from "./catalogue";
 
 const inStock = products.filter(
-  (product) => !product.demo && product.stock > 0,
+  (product) =>
+    !product.demo && (product.stock == null || product.stock > 0),
 );
 const trendingIds = [
   "spider-500-sc",

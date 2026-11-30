@@ -1,4 +1,10 @@
 import type { Product } from "../types";
+export function matchesCategoryId(
+  product: { categoryIds?: string[] } | undefined,
+  categoryId: string,
+) {
+  return Boolean(categoryId && product?.categoryIds?.includes(categoryId));
+}
 export function matchesCategory(product: Product, category: string) {
   const productCategories = [product.category, ...(product.categories ?? [])];
   return (

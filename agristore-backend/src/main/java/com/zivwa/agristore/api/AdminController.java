@@ -21,7 +21,7 @@ public class AdminController {
  @PostMapping("/categories") public Category createCategory(@RequestBody Category c){return catalog.saveCategory(null,c);}
  @PutMapping("/categories/{id}") public Category updateCategory(@PathVariable String id,@RequestBody Category c){return catalog.saveCategory(id,c);}
  @DeleteMapping("/categories/{id}") public ResponseEntity<Void> deleteCategory(@PathVariable String id){catalog.deleteCategory(id);return ResponseEntity.noContent().build();}
- public record Stock(String productId,int availableStock){}
+ public record Stock(String productId,Integer availableStock){}
  public record StockUpdate(int availableStock){}
  @GetMapping("/inventory") public List<Stock> inventory(){return catalog.products(true).stream().map(p->new Stock(p.id(),p.availableStock())).toList();}
  @PutMapping("/inventory/{id}") public Stock setStock(@PathVariable String id,@RequestBody StockUpdate change){Product p=catalog.updateStock(id,change.availableStock());return new Stock(id,p.availableStock());}

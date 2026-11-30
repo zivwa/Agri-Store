@@ -55,7 +55,7 @@ public class CustomerController {
   DocumentReference ref=cartRef(uid);
   Map<String,Integer> result=await(db().runTransaction(tx->{Map<String,Integer> q=quantities(tx.get(ref).get());
    if(n==0){q.remove(id);}else{Product p=catalog.detail(id,false);int next=add?q.getOrDefault(id,0)+n:n;
-    if(next<1||next>99||next>p.availableStock())throw new ResponseStatusException(HttpStatus.CONFLICT,"Insufficient stock or invalid quantity");
+    if(next<1||next>99||p.availableStock()!=null&&next>p.availableStock())throw new ResponseStatusException(HttpStatus.CONFLICT,"Insufficient stock or invalid quantity");
     if(q.size()>=50&&!q.containsKey(id))throw new ResponseStatusException(HttpStatus.CONFLICT,"Cart limit reached");q.put(id,next);}
    tx.set(ref,Map.of("items",q,"updatedAt",FieldValue.serverTimestamp()));return q;
   }));return enriched(result);

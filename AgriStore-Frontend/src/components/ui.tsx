@@ -181,6 +181,8 @@ export function ProductCard({
   const [pack, setPack] = useState(p.pack);
   const options: ProductPack[] = selectPack ? (p.packOptions ?? [p]) : [p];
   const selected = options.find((option) => option.pack === pack) ?? p;
+  const selectedStock =
+    selected.stock === undefined ? p.stock : selected.stock;
   const { price, mrp } = selected;
   const discount =
     mrp !== undefined && mrp > price ? Math.round((1 - price / mrp) * 100) : 0;
@@ -279,11 +281,6 @@ export function ProductCard({
             </select>
           </label>
         )}
-        {!compact && (
-          <span className="stock">
-            {p.demo ? t("Preview only") : `● ${t("In Stock")} (${p.stock}+)`}
-          </span>
-        )}
         <div className="product-actions">
           {p.demo ? (
             <Link className="button green small" to={productUrl}>
@@ -293,7 +290,8 @@ export function ProductCard({
             <button
               className="button green small"
               disabled={
-                ("sample" in selected && selected.sample) || p.stock < 1
+                ("sample" in selected && selected.sample) ||
+                (selectedStock != null && selectedStock < 1)
               }
               onClick={() => store.add(p, 1, selected.pack, price)}
             >
