@@ -41,6 +41,8 @@ export default function Shop({
   const { hash } = useLocation();
   const [selectedCrops, setCrops] = useState<string[]>([]),
     [selectedCategories, setCategories] = useState<string[]>([]),
+    [selectedPacks, setPacks] = useState<string[]>([]),
+    [selectedPests, setPests] = useState<string[]>([]),
     [maxPrice, setMax] = useState(10000),
     [sort, setSort] = useState("relevance"),
     [filters, setFilters] = useState(false),
@@ -110,6 +112,18 @@ export default function Shop({
               selectedCategories.some((c) => matchesCategory(p, c))) &&
             (!selectedCrops.length ||
               p.crop.some((c) => selectedCrops.includes(c))) &&
+            (!selectedPacks.length ||
+              (p.packOptions?.some((option) =>
+                selectedPacks.includes(option.pack),
+              ) ?? selectedPacks.includes(p.pack))) &&
+            (!selectedPests.length ||
+              selectedPests.some((pestName) => {
+                const pestIds = byId.get(p.id)?.pestIds ?? [];
+                const pest = pests.find(
+                  ({ id, name }) => id === pestName || name === pestName,
+                );
+                return !!pest && pestIds.includes(pest.id);
+              })) &&
             p.price <= maxPrice &&
             (!organic || p.organic) &&
             (!offers ||
@@ -152,6 +166,8 @@ export default function Shop({
       queryStage,
       selectedCrops,
       selectedCategories,
+      selectedPacks,
+      selectedPests,
       maxPrice,
       sort,
       organic,
@@ -159,14 +175,49 @@ export default function Shop({
       collection,
       products,
       byId,
+      pests,
       offers,
     ],
   );
   const toggle = (s: string, values: string[], setter: (v: string[]) => void) =>
     setter(values.includes(s) ? values.filter((x) => x !== s) : [...values, s]);
+  const cropCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        [
+          "Paddy",
+          "Maize",
+          "Cotton",
+          "Chilli",
+          "Tomato",
+          "Groundnut",
+          "Sugarcane",
+        ].map((crop) => [
+          crop,
+          products.filter((product) =>
+            matchesCrop(product, crop),
+          ).length,
+        ]),
+      ),
+    [products],
+  );
+  const categoryCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        categories.map((categoryName) => [
+          categoryName,
+          products.filter((product) =>
+            matchesCategory(product, categoryName),
+          ).length,
+        ]),
+      ),
+    [products],
+  );
   function clear() {
     setCrops([]);
     setCategories([]);
+    setPacks([]);
+    setPests([]);
     setMax(10000);
     setParams({});
   }
@@ -238,7 +289,7 @@ export default function Shop({
               "Sugarcane",
             ]
               .filter((c) => c.toLowerCase().includes(cropSearch.toLowerCase()))
-              .map((c, i) => (
+              .map((c) => (
                 <label key={c}>
                   <input
                     type="checkbox"
@@ -246,7 +297,7 @@ export default function Shop({
                     onChange={() => toggle(c, selectedCrops, setCrops)}
                   />
                   {t(c)}
-                  <span>({[324, 210, 178, 146, 132, 97, 68][i]})</span>
+                  <span>({cropCounts[c] ?? 0})</span>
                 </label>
               ))}
           </details>
@@ -254,7 +305,9 @@ export default function Shop({
             <summary>
               {t("Category")} <ChevronDown size={16} />
             </summary>
-            {categories.map((c, i) => (
+            {categories
+              .filter((c) => c !== "Irrigation" && c !== "Farm Tools")
+              .map((c) => (
               <label key={c}>
                 <input
                   type="checkbox"
@@ -262,7 +315,7 @@ export default function Shop({
                   onChange={() => toggle(c, selectedCategories, setCategories)}
                 />
                 {t(c)}
-                <span>({[462, 398, 276, 340, 198, 144, 126, 184, 96][i]})</span>
+                <span>({categoryCounts[c] ?? 0})</span>
               </label>
             ))}
           </details>
