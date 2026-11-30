@@ -45,6 +45,7 @@
   padding: 1px;
   height: 61px;
   width: 100%;
+  flex-shrink: 0;
 }
 .thumbnails button.active {
   outline: 2px solid var(--accent-yellow);
