@@ -1245,7 +1245,18 @@
 }
 @media (max-width: 680px) {
   .organic-farming-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(150px, 46vw));
+    grid-auto-flow: column;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .organic-farming-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .organic-farming-card {
+    scroll-snap-align: start;
   }
 }
 

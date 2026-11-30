@@ -590,15 +590,32 @@
 }
 @media (max-width: 600px) {
   .shopping-benefits-banner {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 10px 0;
+    padding: 8px 4px;
+    border-radius: 10px;
   }
   .shopping-benefits-banner li {
-    justify-content: flex-start;
-    padding: 8px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 6px 4px;
+    text-align: center;
   }
   .shopping-benefits-banner li + li {
-    border-inline-start: 0;
-    border-top: 1px solid #6d9989;
+    border-inline-start: 1px solid #6d9989;
+  }
+  .shopping-benefits-banner img {
+    width: 38px;
+    border-radius: 10px;
+  }
+  .shopping-benefits-banner strong {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .shopping-benefits-banner span {
+    display: none;
   }
 }
 .more-products .section-heading {
