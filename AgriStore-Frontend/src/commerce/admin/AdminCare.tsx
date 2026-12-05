@@ -54,28 +54,38 @@ export default function AdminCare({ kind }: { kind: "crops" | "pests" }) {
   );
   async function upload(
     file: File | undefined,
-    acceptUrl?: (url: string) => void,
+    form: HTMLFormElement | null,
+    stage?: CropStage,
   ) {
     if (!file || busy) return;
     setBusy(true);
     setError("");
-    if (!acceptUrl) setImageStatus({ text: `Uploading ${file.name}…` });
+    if (!stage) setImageStatus({ text: `Uploading ${file.name}…` });
     try {
       if (!file.size || file.size > 5 * 1024 * 1024)
         throw new Error("Choose a nonempty image up to 5 MB.");
+      const fields = form ? new FormData(form) : null;
+      const name = String(fields?.get("name") ?? "").trim();
+      if (!name) throw new Error("Enter a name before choosing an image.");
+      if (stage && !stage.name.trim()) throw new Error("Enter the stage name before choosing its image.");
+      if (kind === "pests" && !cropIds[0]) throw new Error("Select a linked crop before choosing an image.");
+      const cropName = /^(rice|paddy( \/ rice)?)$/i.test(name) ? "Rice" : name;
       const data = new FormData();
       data.append("file", file);
-      const url = (await api.post<{ url: string }>("/admin/media", data)).data
-        .url;
+      const { data: { url } } = await api.post<{ url: string }>("/admin/media", data, {
+        params: kind === "pests"
+          ? { section: "pest-image", crop: cropIds[0], pest: name }
+          : { section: stage ? "stage-image" : "crop-image", crop: cropName, stage: stage?.name },
+      });
       await verifyImage(url, file.name);
-      if (acceptUrl) {
-        acceptUrl(url);
+      if (stage) {
+        changeStage(stage.id, { imageUrl: url });
       } else {
         setImageUrl(url);
         setImageStatus({ text: `${file.name} uploaded. Select Save to apply it.` });
       }
     } catch (e) {
-      if (acceptUrl) setError(messageFor(e));
+      if (stage) setError(messageFor(e));
       else setImageStatus({ text: messageFor(e), failed: true });
     } finally {
       setBusy(false);
@@ -234,7 +244,7 @@ export default function AdminCare({ kind }: { kind: "crops" | "pests" }) {
                 aria-describedby="care-image-help"
                 disabled={busy}
                 onChange={(e) => {
-                  void upload(e.target.files?.[0]);
+                  void upload(e.target.files?.[0], e.target.form);
                   e.target.value = "";
                 }}
               />
@@ -368,9 +378,7 @@ export default function AdminCare({ kind }: { kind: "crops" | "pests" }) {
                         type="file"
                         accept="image/png,image/jpeg,image/webp"
                         onChange={(event) => {
-                          void upload(event.target.files?.[0], (url) =>
-                            changeStage(stage.id, { imageUrl: url }),
-                          );
+                          void upload(event.target.files?.[0], event.target.form, stage);
                           event.target.value = "";
                         }}
                       />

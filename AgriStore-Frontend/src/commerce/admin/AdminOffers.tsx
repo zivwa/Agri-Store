@@ -9,6 +9,7 @@ import "./merchandising-admin.css";
 const offerSections = [
   { id: "deals-of-the-day", name: "Deals of the Day" },
   { id: "best-selling", name: "Best Selling Products" },
+  { id: "trending", name: "Trending Products" },
   { id: "season-wise", name: "Season-wise Products" },
   { id: "most-sold", name: "Most Sold Products" },
 ];

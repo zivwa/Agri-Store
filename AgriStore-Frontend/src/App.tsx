@@ -1,24 +1,22 @@
 import { useAuth } from "./commerce/auth/AuthContext";
 import CommerceLayout from "./commerce/layouts/CommerceLayout";
 import { useEffect } from "react";
+import { ArrowLeft } from "lucide-react";
 import {
   Routes,
   Route,
   Outlet,
   useLocation,
+  useNavigate,
 } from "react-router-dom";
 import { useLanguage } from "./context/Language";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
-import Shop from "./pages/Shop";
-import Product from "./pages/Product";
-import CropSolutions from "./pages/CropSolutions";
-import PestControl from "./pages/PestControl";
+import NewStorefrontLayout, { HomePage, CatalogPage, ProductPage, BrandsPage, CropKitPage, PestPage, WishlistPage, CartPage, CropsPage, InfoPage } from "./zip-storefront/App.jsx";
 import MyFarm from "./pages/MyFarm";
 import Support from "./pages/Support";
 import { StorefrontCart } from "./commerce/StorefrontCart";
-import { Wishlist } from "./pages/Wishlist";
 import { Compare } from "./pages/Compare";
 import { CropDoctor } from "./pages/CropDoctor";
 import { Symptoms } from "./pages/Symptoms";
@@ -27,7 +25,7 @@ import { Records } from "./pages/Records";
 import { Learning } from "./pages/Learning";
 import { adminRoutes, customerRoutes } from "./commerce/routes";
 import "./commerce/archive.css";
-import { Brands } from "./pages/Brands";
+
 import { SettingsPage } from "./pages/SettingsPage";
 import { Information } from "./pages/Information";
 import { NotFound } from "./pages/NotFound";
@@ -45,16 +43,36 @@ function ScrollToTop() {
 }
 function StorefrontLayout() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { t } = useLanguage();
+  // BrowserRouter indexes entries it creates and starts direct visits at zero.
+  const canGoBack = window.history.state?.idx > 0;
 
   return (
     <>
       <a className="skip-link" href="#main-content">
-        {t("Skip to content")}
+        Skip to content
       </a>
 
       <Header />
       <div id="main-content" tabIndex={-1}>
+        {pathname !== "/" && (
+          <div className="page-back">
+            <button
+              type="button"
+              onClick={() => {
+                if (canGoBack) {
+                  navigate(-1);
+                } else {
+                  navigate("/", { replace: true });
+                }
+              }}
+            >
+              <ArrowLeft size={18} aria-hidden="true" />
+              {t(canGoBack ? "Back" : "Back to Home")}
+            </button>
+          </div>
+        )}
         <Outlet />
       </div>
       {pathname !== "/my-farm" && <Footer />}
@@ -72,6 +90,8 @@ function CommerceAppearance() {
   );
 }
 
+
+
 export default function App() {
   const { user } = useAuth();
   return (
@@ -87,23 +107,31 @@ export default function App() {
             </Route>
           )}
         </Route>
+        <Route element={<NewStorefrontLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/shop" element={<CatalogPage />} />
+          <Route path="/products" element={<CatalogPage />} />
+          <Route path="/category/:slug" element={<CatalogPage />} />
+          <Route path="/offers" element={<CatalogPage />} />
+          <Route path="/crop-kits" element={<CatalogPage />} />
+          <Route path="/brands" element={<BrandsPage />} />
+          <Route path="/crop-kit" element={<CropKitPage />} />
+          <Route path="/crops" element={<CropsPage />} />
+          <Route path="/crop-solutions" element={<CropKitPage />} />
+          <Route path="/pest-control" element={<PestPage />} />
+            <Route path="/product/:id" element={<ProductPage />} />
+            <Route path="/wishlist" element={<WishlistPage />} />
+            {!user && <Route path="/cart" element={<CartPage />} />}
+          <Route path="/information/:page" element={<InfoPage />} />
+        </Route>
         <Route element={<StorefrontLayout />}>
-          <Route path="/" element={<Home />} />
           <Route path="/home-classic" element={<Home variant="classic" />} />
           <Route
             path="/home-companion"
             element={<Home variant="companion" />}
           />
-          <Route path="/shop" element={<Shop />} />
-          <Route path="/offers" element={<Shop offers />} />
-          <Route path="/crop-kits" element={<Shop kits />} />
-          <Route path="/product/:id" element={<Product />} />
-          <Route path="/crop-solutions" element={<CropSolutions />} />
-          <Route path="/pest-control" element={<PestControl />} />
           <Route path="/my-farm" element={<MyFarm />} />
           <Route path="/support" element={<Support />} />
-          {!user && <Route path="/cart" element={<StorefrontCart />} />}
-          <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/compare" element={<Compare />} />
           <Route path="/crop-doctor" element={<CropDoctor />} />
           <Route path="/symptoms" element={<Symptoms />} />
@@ -111,7 +139,6 @@ export default function App() {
           <Route path="/records" element={<Records />} />
           <Route path="/learning" element={<Learning />} />
 
-          <Route path="/brands" element={<Brands />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/about" element={<Information />} />
           <Route path="/app" element={<Information />} />

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "facebook",
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/facebook.svg",
+    "method": "Original vector logo geometry; brand colours applied for footer display."
+  },
+  {
+    "name": "instagram",
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/instagram.svg",
+    "method": "Original vector logo geometry; brand colours applied for footer display."
+  },
+  {
+    "name": "youtube",
+    "source": "https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/youtube.svg",
+    "method": "Original vector logo geometry; brand colours applied for footer display."
+  }
+]
