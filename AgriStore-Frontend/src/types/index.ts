@@ -5,7 +5,7 @@ export interface ProductPack {
   price: number;
   mrp?: number;
   sample?: boolean;
-  stock?: number | null;
+  stock?: number;
 }
 
 export interface Product {
@@ -13,7 +13,6 @@ export interface Product {
   name: string;
   subtitle: string;
   category: string;
-  categories?: string[];
   brand: string;
   crop: string[];
   stages?: string[];
@@ -26,7 +25,7 @@ export interface Product {
   image: string;
   images?: string[];
   badge: string;
-  stock: number | null;
+  stock: number;
   organic?: boolean;
   farmingInput?: FarmingInputId;
   demo?: boolean;
