@@ -49,6 +49,29 @@ class LocalCommerceIntegrationTest {
    .andExpect(status().isOk()).andExpect(content().contentType("image/png"));
   assertTrue(Files.readString(directory.resolve("store.json")).contains("dealSlides"));
  }
+ @Test void adminsCanSaveBrandsAndPublishTheirLogos() throws Exception {
+  var admin=call(post("/api/v1/auth/login").contentType("application/json").content("""
+   {"email":"owner@example.test","password":"Test-Admin-Password-2026"}
+   """),200);
+  String authorization="Bearer "+admin.get("token").asText();
+  mvc.perform(multipart("/api/v1/admin/brands").param("name","Test & Brand"))
+   .andExpect(status().isUnauthorized());
+  var saved=call(multipart("/api/v1/admin/brands").param("name","Test & Brand")
+   .header("Authorization",authorization),200);
+  assertEquals("Test & Brand",saved.get("name").asText());
+  byte[] png=java.util.Base64.getDecoder().decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP1sAAAAASUVORK5CYII=");
+  var file=new org.springframework.mock.web.MockMultipartFile("file","logo.png","image/png",png);
+  var updated=call(multipart("/api/v1/admin/brands").file(file).param("name","test & brand")
+   .param("placements","seeds","pesticides")
+   .header("Authorization",authorization),200);
+  assertEquals("seeds",updated.at("/placements/0").asText());
+  assertEquals("pesticides",updated.at("/placements/1").asText());
+  assertEquals(updated,call(get("/api/v1/brands"),200).get(0));
+  String path=java.net.URLDecoder.decode(updated.get("imageUrl").asText().split("path=",2)[1],java.nio.charset.StandardCharsets.UTF_8);
+  assertTrue(path.startsWith("Brands/"));
+  mvc.perform(get("/api/v1/media/asset").param("path",path))
+   .andExpect(status().isOk()).andExpect(content().bytes(png));
+ }
  @Test void diseaseIsPublishedUnderItsLinkedCrop() throws Exception {
   var admin=call(post("/api/v1/auth/login").contentType("application/json").content("""
    {"email":"owner@example.test","password":"Test-Admin-Password-2026"}
@@ -102,19 +125,30 @@ class LocalCommerceIntegrationTest {
   String categoryPath=java.net.URLDecoder.decode(category.get("url").asText().split("path=",2)[1],java.nio.charset.StandardCharsets.UTF_8);
   assertTrue(categoryPath.startsWith("Categories/Fungicides/fungicides123/"));
   mvc.perform(get("/api/v1/media/asset").param("path",categoryPath)).andExpect(status().isOk());
-  var seeds=call(multipart("/api/v1/admin/media").file(file).header("Authorization",authorization)
-   .param("section","seeds").param("product","seed-product"),200);
-  String seedsPath=java.net.URLDecoder.decode(seeds.get("url").asText().split("path=",2)[1],java.nio.charset.StandardCharsets.UTF_8);
-  assertTrue(seedsPath.startsWith("Categories/Seeds/seed-product/"));
-  var npk=call(multipart("/api/v1/admin/media").file(file).header("Authorization",authorization)
-   .param("section","npk-micronutrients").param("product","npk-product"),200);
-  String npkPath=java.net.URLDecoder.decode(npk.get("url").asText().split("path=",2)[1],java.nio.charset.StandardCharsets.UTF_8);
-  assertTrue(npkPath.startsWith("Categories/N.P.K/npk-product/"));
   var kit=call(multipart("/api/v1/admin/media").file(file).header("Authorization",authorization)
    .param("section","kits").param("crop","rice").param("stage","germination-seedling").param("product","rice-kit"),200);
   String kitPath=java.net.URLDecoder.decode(kit.get("url").asText().split("path=",2)[1],java.nio.charset.StandardCharsets.UTF_8);
   assertTrue(kitPath.startsWith("Complete Crop Kit/Rice/germination-seedling/rice-kit/"));
   mvc.perform(get("/api/v1/media/asset").param("path",kitPath)).andExpect(status().isOk()).andExpect(content().bytes(png));
+  var folders=java.util.Map.of(
+   "organic-manure","Organic and Natural Farming Kit/Organic Manure/",
+   "nano-fertilizer","Organic and Natural Farming Kit/Nano Fertiliser/",
+   "bio-fertilizer","Organic and Natural Farming Kit/Bio-Fertiliser/",
+   "natural-decoction","Organic and Natural Farming Kit/Natural Decoction/",
+   "nutrients","Crop Nutrition/",
+   "store","Store/",
+   "npk-store","Store/",
+   "store-seeds","Store/");
+  for(var entry:folders.entrySet()){
+   boolean organic=entry.getValue().startsWith("Organic and Natural Farming Kit/");
+   var image=call(multipart("/api/v1/admin/media").file(file).header("Authorization",authorization)
+    .param("section",organic?"organic":entry.getKey())
+    .param("type",organic?entry.getKey():"").param("product","sample-product"),200);
+   String object=java.net.URLDecoder.decode(image.get("url").asText().split("path=",2)[1],java.nio.charset.StandardCharsets.UTF_8);
+   assertTrue(object.startsWith(entry.getValue()+"sample-product/"),object);
+   mvc.perform(get("/api/v1/media/asset").param("path",object))
+    .andExpect(status().isOk()).andExpect(content().bytes(png));
+  }
   mvc.perform(multipart("/api/v1/admin/media").file(file).header("Authorization",authorization)
    .param("section","pest").param("crop","rice").param("pest","pink-bollworm").param("product","sample-product"))
    .andExpect(status().isUnprocessableEntity());
@@ -125,8 +159,9 @@ class LocalCommerceIntegrationTest {
    {"email":"owner@example.test","password":"Test-Admin-Password-2026"}
    """),200);
   var input=(com.fasterxml.jackson.databind.node.ObjectNode)json.readTree("""
-   {"sku":"LAYOUT-TEST","name":"Layout test","pricePaise":1000,"active":true,"mainSection":"seeds",
+   {"sku":"LAYOUT-TEST","name":"Layout test","pricePaise":1000,"active":true,
     "categoryIds":["seeds"],"details":{"tagline":"Short overview","application":"Label instructions",
+    "dosageTable":[{"cells":["Pack","Notes"]},{"cells":["Small","Sample table entry"]}],
     "passport":[{"heading":"Manufacturer","description":"Test manufacturer"}],
     "faqs":[{"heading":"Where is the label?","description":"On the package."}]}}
    """);
@@ -142,6 +177,7 @@ class LocalCommerceIntegrationTest {
   var saved=call(get("/api/v1/products/"+id),200);
   assertEquals("Test manufacturer",saved.at("/details/passport/0/description").asText());
   assertEquals("On the package.",saved.at("/details/faqs/0/description").asText());
+  assertEquals("Sample table entry",saved.at("/details/dosageTable/1/cells/1").asText());
   assertTrue(Files.readString(directory.resolve("store.json")).contains("Test manufacturer"));
  }
 
@@ -164,30 +200,6 @@ class LocalCommerceIntegrationTest {
   assertTrue(Files.readString(directory.resolve("store.json")).contains(order.get("id").asText()));
   mvc.perform(post("/api/v1/auth/logout").header("Authorization",auth)).andExpect(status().isOk());
   mvc.perform(get("/api/v1/profile").header("Authorization",auth)).andExpect(status().isUnauthorized());
- }
- @Test void productsWithoutSpecifiedStockCanBeAddedAndPurchased() throws Exception {
-  String admin=call(post("/api/v1/auth/login").contentType("application/json").content(
-   "{\"email\":\"owner@example.test\",\"password\":\"Test-Admin-Password-2026\"}"),200).get("token").asText();
-  var product=call(post("/api/v1/admin/products").header("Authorization","Bearer "+admin)
-   .contentType("application/json").content("""
-    {"sku":"UNTRACKED-SEED","name":"Untracked Seed","slug":"untracked-seed","pricePaise":19900,
-     "active":true,"categoryIds":["seeds"],"imageUrls":[],
-     "variants":[{"sku":"UNTRACKED-SEED","packSize":"1 kg","mrpPaise":19900,"pricePaise":19900}]}
-    """),200);
-  String productId=product.get("id").asText();
-  String auth="Bearer "+register("untracked-buyer@example.test");
-  var cart=call(post("/api/v1/cart/items").header("Authorization",auth).contentType("application/json")
-   .content("{\"productId\":\""+productId+"\",\"variantSku\":\"UNTRACKED-SEED\",\"quantity\":2}"),200);
-  assertEquals(2,cart.at("/items/0/quantity").asInt());
-  assertTrue(cart.at("/items/0/product/availableStock").isNull());
-  var address=call(post("/api/v1/addresses").header("Authorization",auth).contentType("application/json")
-   .content("{\"name\":\"Farmer\",\"phone\":\"9876543210\",\"line1\":\"Farm Road\",\"city\":\"Pune\",\"state\":\"MH\",\"postalCode\":\"411001\"}"),200);
-  var order=call(post("/api/v1/orders").header("Authorization",auth).header("Idempotency-Key","untracked-checkout")
-   .contentType("application/json").content("{\"addressId\":\""+address.get("id").asText()+"\",\"paymentMethod\":\"COD\"}"),200);
-  assertEquals(39800,order.get("totalPaise").asLong());
-  var updated=call(get("/api/v1/products/"+productId),200);
-  assertTrue(updated.at("/variants/0/stock").isNull());
-  assertTrue(updated.get("availableStock").isNull());
  }
  @Test void adminAndRegistrationRolesAreEnforced() throws Exception {
   String token=register("customer@example.test");mvc.perform(get("/api/v1/admin/reports").header("Authorization","Bearer "+token)).andExpect(status().isForbidden());

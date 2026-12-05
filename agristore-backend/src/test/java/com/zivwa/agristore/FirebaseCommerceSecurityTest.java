@@ -3,7 +3,7 @@ import com.fasterxml.jackson.databind.*;
 import com.google.cloud.storage.Blob;
 import com.google.cloud.storage.Bucket;
 import com.google.firebase.auth.*;
-import com.zivwa.agristore.api.CloudPersistence;
+import com.zivwa.agristore.persistence.CloudPersistence;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
