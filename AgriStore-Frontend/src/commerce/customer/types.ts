@@ -4,7 +4,7 @@ export type CartItem = {
   name: string;
   unitPricePaise: number;
   lineTotalPaise: number;
-  availableStock: number | null;
+  availableStock: number;
   active: boolean;
   imageUrl: string | null;
 };

@@ -1,3 +1,4 @@
+import { defaultStages } from "../lib/crop-stages";
 import { useCatalogue } from "../context/Catalogue";
 import { resolveMediaUrl } from "../commerce/services/api";
 import {
@@ -8,10 +9,10 @@ import {
 import { cropKey } from "../lib/placement";
 import { ResilientImage } from "../components/ResilientImage";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Check, Wheat } from "lucide-react";
-import { asset, products, stages } from "../data/catalogue";
+import { ArrowRight } from "lucide-react";
+import { asset } from "../data/catalogue";
 import { pestControlData } from "../data/pest-control";
-import { BenefitsBanner, CropPhoto, ProductCard } from "../components/ui";
+import { CropPhoto, ProductCard } from "../components/ui";
 import { CropResourcePanels } from "../components/CropResourcePanels";
 import { PestExplorer } from "../components/PestExplorer";
 import {
@@ -19,7 +20,6 @@ import {
   ProductCollectionRows,
 } from "../components/MoreProducts";
 import { matchesCrop, matchesStage } from "../lib/catalogue";
-import { useLanguage } from "../context/Language";
 const cropList = [
   ["Rice", "shop-crop-paddy"],
   ["Wheat", "pc-crop-wheat"],
@@ -29,18 +29,9 @@ const cropList = [
   ["Vegetables", "crop-picker-vegetables"],
 ];
 
-const defaultStages = stages.map((name) => ({
-  id: name,
-  name,
-  catalogueStage: name,
-  image: "crop-guide-" + name.toLowerCase(),
-  endDay: undefined,
-}));
-
 export default function CropSolutions() {
-  const { t } = useLanguage();
   const [params, setParams] = useSearchParams();
-  const { crops } = useCatalogue();
+  const { crops, products, byId } = useCatalogue();
   const options = cropList.map(([name, image]) => {
     const managed = crops.find((crop) => cropKey(crop.slug) === cropKey(name));
     return {
@@ -106,14 +97,14 @@ export default function CropSolutions() {
   );
   const selectedIssue =
     issues.find((issue) => issue.id === params.get("issue")) ?? issues[0];
-  const stageProducts = products.filter(
-    (product) =>
-      matchesCrop(product, selected) &&
-      (product.stock == null || product.stock > 0) &&
-      !product.demo &&
-      !!activeStage &&
-      matchesStage(product, activeStage.catalogueStage),
-  );
+  const stageProducts = products.filter((product) => {
+    if (!activeStage || product.stock <= 0 || product.demo || !matchesCrop(product, selected))
+      return false;
+    const assignedStage = byId.get(product.id)?.details?.cropStageId;
+    return assignedStage
+      ? assignedStage === activeStage.id
+      : matchesStage(product, activeStage.catalogueStage);
+  });
   function selectCropStage(crop: string, stage?: string) {
     const next = new URLSearchParams(params);
     next.set("crop", crop);
@@ -125,20 +116,20 @@ export default function CropSolutions() {
   return (
     <>
       <section className="crop-kit-hero" aria-labelledby="crop-kit-heading">
-        <h1 id="crop-kit-heading">{t("Crop Kit")}</h1>
-        <p>{t("Crop-wise products and expert guidance from sowing to harvest.")}</p>
+        <h1 id="crop-kit-heading">Crop Kit</h1>
+        <p>Crop-wise products and expert guidance from sowing to harvest.</p>
         <Link className="crop-kit-cta" to="/crop-kits">
-          {t("Shop Crop Kits")} <ArrowRight size={17} />
+          Shop Crop Kits <ArrowRight size={17} />
         </Link>
       </section>
       <main className="crop-page">
         <section className="crop-selector">
           <div>
-            <h2>{t("Select Your Crop")}</h2>
+            <h2>Select Your Crop</h2>
             <p>
-              {t("Get a complete solution for your crop")}
+              Get a complete solution for your crop
               <br />
-              {t("with products, guidance and expert tips.")}
+              with products, guidance and expert tips.
             </p>
             <span className="green-rule" />
           </div>
@@ -171,51 +162,26 @@ export default function CropSolutions() {
               alt=""
             />
             <div>
-              <h2>{t("Crop Stage Guidance")}</h2>
+              <h2>Crop Stage Guidance</h2>
               <p>
-                {t(selected)}
+                {timeline?.length
+                  ? `${selected} · About ${timeline.at(-1)?.endDay} days from planting. Timing varies by variety and growing conditions.`
+                  : selected}
               </p>
               {current.managed?.description && (
-                <p>{t(current.managed.description)}</p>
+                <p>{current.managed.description}</p>
               )}
             </div>
           </div>
           {!cropStages.length && (
             <p role="status">
-              {t("No growing stages have been added for this crop yet.")}
+              No growing stages have been added for this crop yet.
             </p>
           )}
-          {timeline ? (
-            <div className="crop-growth-timeline" aria-label={t("Crop growth stages")}>
-              {cropStages.map(({ id, name }, i) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={"growth-timeline-item " + (stage === i ? "active" : "")}
-                  aria-pressed={stage === i}
-                  onClick={() => selectCropStage(current.id, id)}
-                >
-                  {stage === i && (
-                    <span className="growth-timeline-check" aria-hidden="true">
-                      <Check size={17} strokeWidth={3} />
-                    </span>
-                  )}
-                  <Wheat
-                    className="growth-timeline-icon"
-                    size={58}
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                  />
-                  <span className="growth-timeline-node" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <span className="growth-timeline-label">{t(name)}</span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="crop-stage-list">
-              {cropStages.map(({ id, name, image }, i) => (
+          <div className="crop-stage-list">
+            {cropStages.map(({ id, name, image, endDay }, i) => {
+              const startDay = (cropStages[i - 1]?.endDay ?? 0) + 1;
+              return (
                 <div key={id}>
                   <button
                     className={"stage-card " + (stage === i ? "active" : "")}
@@ -224,10 +190,16 @@ export default function CropSolutions() {
                   >
                     <ResilientImage src={asset(image)} alt="" />
                     <b>
-                      {i + 1}. {t(name)}
+                      {i + 1}. {name}
                     </b>
+                    {endDay !== undefined && (
+                      <span className="stage-timing">
+                        Days {startDay}–{endDay}{" "}
+                        <span>{endDay - startDay + 1} days</span>
+                      </span>
+                    )}
                   </button>
-                  {i < cropStages.length - 1 && (
+                  {!timeline && i < cropStages.length - 1 && (
                     <ArrowRight
                       className="stage-arrow"
                       size={20}
@@ -235,21 +207,21 @@ export default function CropSolutions() {
                     />
                   )}
                 </div>
-              ))}
-            </div>
-          )}
+              );
+            })}
+          </div>
         </section>
         {activeStage && (
           <>
             <section
               className="pc-workspace crop-stage-pests"
-              aria-label={t("Pests and diseases for this stage")}
+              aria-label="Pests and diseases for this stage"
             >
               {issues.length > 0 ? (
                 <PestExplorer
-                  title={`${t("Explore pests & diseases")} (${t(selected)})`}
+                  title={`Explore pests & diseases (${selected})`}
                   stageControl={
-                    <span className="crop-pest-stage">{t(activeStage.name)}</span>
+                    <span className="crop-pest-stage">{activeStage.name}</span>
                   }
                   issues={issues}
                   selected={selectedIssue}
@@ -261,21 +233,21 @@ export default function CropSolutions() {
                 />
               ) : (
                 <>
-                  <h2>{t("Explore pests & diseases")} ({t(selected)})</h2>
+                  <h2>Explore pests &amp; diseases ({selected})</h2>
                   <p className="pc-empty">
-                    {t("No field guides are listed for")} {t(activeStage.name)} {t("in")}{" "}
-                    {t(selected)}.
+                    No field guides are listed for {activeStage.name} in{" "}
+                    {selected}.
                   </p>
                 </>
               )}
             </section>
             <div className="stage-explanation">
               <b>
-                {t(selected)}: {t(activeStage.name)}
+                {selected}: {activeStage.name}
               </b>
               {!timeline && (
                 <p>
-                  {t(
+                  {
                     [
                       "Prepare healthy planting material and follow local sowing guidance.",
                       "Check emergence and maintain suitable moisture for young seedlings.",
@@ -284,16 +256,14 @@ export default function CropSolutions() {
                       "Monitor developing fruit and crop-specific nutrition needs.",
                       "Monitor crop maturity and plan the right harvest window.",
                       "Plan harvest timing and safe post-harvest storage.",
-                    ][stage],
-                  )}
+                    ][stage]
+                  }
                 </p>
               )}
               <p className="stage-results-status" role="status">
                 {stageProducts.length
-                  ? `${stageProducts.length} ${t("matching")} ${t(stageProducts.length === 1 ? "product" : "products")}`
-                  : t("No catalogue products match {crop} at the {stage} stage.")
-                      .replace("{crop}", t(selected))
-                      .replace("{stage}", t(activeStage.name))}
+                  ? `${stageProducts.length} matching ${stageProducts.length === 1 ? "product" : "products"}`
+                  : `No catalogue products match ${selected} at the ${activeStage.name.toLowerCase()} stage.`}
               </p>
               {stageProducts.length > 0 && (
                 <div className="more-products-row crop-stage-products">
@@ -310,7 +280,6 @@ export default function CropSolutions() {
             </div>
           </>
         )}
-        <BenefitsBanner />
         <div className="more-products">
           <ProductCollectionRows includeSeeds />
         </div>

@@ -5,7 +5,7 @@ export type Product = {
   name: string;
   pricePaise: number;
   currency: string;
-  availableStock: number | null;
+  availableStock: number;
   active: boolean;
   categoryIds: string[];
   imageUrls: string[];
@@ -38,7 +38,7 @@ export type Variant = {
   packSize: string;
   mrpPaise: number;
   pricePaise: number;
-  stock: number | null;
+  stock: number;
 };
 export type TextItem = { heading: string; description: string };
 export type Dosage = {
@@ -76,10 +76,13 @@ export type Category = { id: string; slug: string; name: string; icon: string };
 export type ProductPage = { items: Product[]; nextCursor: string | null };
 
 export type ProductDetails = {
+  imageFolder?: string;
+  cropStageId?: string;
   tagline?: string;
   howItWorks?: string;
   application?: string;
   dosageGuidance?: string;
+  dosageTable?: { cells: string[] }[];
   cropSuitability?: string;
   videoUrl?: string;
   labelUrl?: string;

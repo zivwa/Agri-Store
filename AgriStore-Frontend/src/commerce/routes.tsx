@@ -1,3 +1,5 @@
+import AdminBrands from "./admin/AdminBrands";
+import AdminDealSlides from "./admin/AdminDealSlides";
 import { Navigate, Route } from "react-router-dom";
 import RequireAuth from "./auth/RequireAuth";
 import AdminLayout from "./layouts/AdminLayout";
@@ -66,9 +68,12 @@ export const adminRoutes = (
         />
         <Route path="inventory" element={<AdminProducts />} />
         <Route path="categories" element={<AdminCategories />} />
+        <Route path="brands" element={<AdminBrands />} />
         <Route path="crops" element={<AdminCare kind="crops" />} />
         <Route path="pests" element={<AdminCare kind="pests" />} />
         <Route path="offers" element={<AdminOffers />} />
+        <Route path="deal-slides" element={<AdminDealSlides key="deals" />} />
+        <Route path="home-banners" element={<AdminDealSlides key="banners" banners />} />
         <Route path="orders" element={<AdminOrders />} />
         <Route path="shipping" element={<AdminOrders />} />
         <Route path="customers" element={<AdminCustomers />} />

@@ -2443,3 +2443,57 @@ input:focus-visible {
   gap: 10px;
 }
 .archive-commerce .account-section-heading a { text-decoration: underline; }
+
+.archive-commerce .commerce-app .admin-shell > .admin-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  min-height: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+
+.archive-commerce .commerce-app .admin-sidebar::-webkit-scrollbar {
+  width: 12px;
+}
+
+.archive-commerce .commerce-app .admin-sidebar::-webkit-scrollbar-track {
+  background: #003b2b;
+}
+
+.archive-commerce .commerce-app .admin-sidebar::-webkit-scrollbar-thumb {
+  background: #b7d7cd;
+  border: 2px solid #003b2b;
+  border-radius: 8px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .archive-commerce .commerce-app .admin-sidebar {
+    scrollbar-color: #b7d7cd #003b2b;
+  }
+}
+
+@media (max-width: 700px) {
+  .archive-commerce .commerce-app .admin-shell > .admin-sidebar {
+    position: relative;
+    height: auto;
+    max-height: 45dvh;
+  }
+}
+
+.archive-commerce .site-footer .socials {
+  display: flex;
+  gap: 8px;
+  margin-block: 12px;
+}
+
+.archive-commerce .site-footer .socials a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+}

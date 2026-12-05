@@ -2,10 +2,10 @@ import { ResilientImage } from "./ResilientImage";
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
 import { asset, products } from "../data/catalogue";
-import { productCollections } from "../data/product-collections";
+import { useCatalogue } from "../context/Catalogue";
+import { collectionProducts, productCollections } from "../data/product-collections";
 import type { Product } from "../types";
 import { ProductCard } from "./ui";
-import { useLanguage } from "../context/Language";
 
 const promotions = [
   { title: "Seasonal Offers", image: "carousel-promo-seasonal", to: "/offers" },
@@ -34,19 +34,19 @@ export function ProductRow({
   to: string;
   items: Product[];
 }) {
-  const { t } = useLanguage();
   return (
     <section
       className={`more-products-group more-products-${id}`}
       aria-labelledby={`products-${id}`}
     >
       <div className="section-heading">
-        <h2 id={`products-${id}`}>{t(title)}</h2>
-        <Link to={to} aria-label={`${t("View all")} ${t(title)} ${t("products")}`}>
-          {t("View All")}
+        <h2 id={`products-${id}`}>{title}</h2>
+        <Link to={to} aria-label={`View all ${title} products`}>
+          View All
         </Link>
       </div>
       <div className="more-products-row">
+        {items.length === 0 && <p>No products available in this collection yet.</p>}
         {items.slice(0, 5).map((product) => (
           <ProductCard key={product.id} product={product} compact selectPack />
         ))}
@@ -66,26 +66,24 @@ export function ProductCollectionRows({
   beforeTrending?: ReactNode;
   afterTrending?: ReactNode;
 }) {
-  const { t } = useLanguage();
-  const bestSelling = productCollections["best-selling"];
-  const trending = productCollections.trending;
+  const { products: liveProducts, byId } = useCatalogue();
 
   return (
     <>
       <ProductRow
         id="best-selling"
-        title={bestSelling.title}
+        title={productCollections["best-selling"]}
         to="/shop?collection=best-selling#shop-results"
-        items={bestSelling.products.filter(
+        items={collectionProducts("best-selling", liveProducts, byId).filter(
           (product) => product.id !== currentProductId,
         )}
       />
       {beforeTrending}
       <ProductRow
         id="trending"
-        title={trending.title}
+        title={productCollections["trending"]}
         to="/shop?collection=trending#shop-results"
-        items={trending.products.filter(
+        items={collectionProducts("trending", liveProducts, byId).filter(
           (product) => product.id !== currentProductId,
         )}
       />
@@ -93,13 +91,13 @@ export function ProductCollectionRows({
       {includeSeeds && (
         <ProductRow
           id="seeds"
-          title={t("Seeds")}
+          title="Seeds"
           to="/shop?category=Seeds#shop-results"
-          items={products.filter(
+          items={liveProducts.filter(
             (product) =>
               product.category === "Seeds" &&
               !product.demo &&
-              (product.stock == null || product.stock > 0),
+              product.stock > 0,
           )}
         />
       )}
@@ -112,19 +110,16 @@ export function MoreProductsGrid({
 }: {
   currentProductId?: string;
 }) {
-  const { t } = useLanguage();
   const moreProducts = products.filter(
     (product) =>
-      product.id !== currentProductId &&
-      !product.demo &&
-      (product.stock == null || product.stock > 0),
+      product.id !== currentProductId && !product.demo && product.stock > 0,
   );
 
   return (
     <section className="more-products-group" aria-labelledby="products-more">
       <div className="section-heading">
-        <h2 id="products-more">{t("More Products")}</h2>
-        <Link to="/shop">{t("View All")}</Link>
+        <h2 id="products-more">More Products</h2>
+        <Link to="/shop">View All</Link>
       </div>
       <div className="more-products-grid">
         {promotions.map(({ title, image, to }, index) => {
@@ -142,7 +137,7 @@ export function MoreProductsGrid({
               ))}
               <Link className="more-products-promo" to={to}>
                 <ResilientImage src={asset(image)} alt="" loading="lazy" />
-                <strong>{t(title)}</strong>
+                <strong>{title}</strong>
               </Link>
             </div>
           );
@@ -157,21 +152,20 @@ export default function MoreProducts({
   afterTrending,
 }: {
   currentProductId: string;
-  afterTrending?: ReactNode;
+  afterTrending: ReactNode;
 }) {
-  const { t } = useLanguage();
   return (
     <section
       className="more-products"
       id="more-products-heading"
-      aria-label={t("More Products")}
+      aria-label="More Products"
     >
       <ProductCollectionRows
         currentProductId={currentProductId}
         beforeTrending={
           <ul
             className="shopping-benefits-banner"
-            aria-label={t("Shopping benefits")}
+            aria-label="Shopping benefits"
           >
             {shoppingBenefits.map(([image, title, description]) => (
               <li key={image}>
@@ -181,8 +175,8 @@ export default function MoreProducts({
                   loading="lazy"
                 />
                 <div>
-                  <strong>{t(title)}</strong>
-                  {description && <span>{t(description)}</span>}
+                  <strong>{title}</strong>
+                  {description && <span>{description}</span>}
                 </div>
               </li>
             ))}

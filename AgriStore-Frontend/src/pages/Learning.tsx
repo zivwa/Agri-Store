@@ -21,7 +21,6 @@ import { asset, products } from "../data/catalogue";
 import { Heading, ProductCard } from "../components/ui";
 import { useStore } from "../context/Store";
 import { readStore, writeStore } from "../services/storage";
-import { useLanguage } from "../context/Language";
 const lessons = [
   [
     "Nutrient Management in Rice",
@@ -45,36 +44,36 @@ const lessons = [
   ],
 ];
 export function Learning() {
-  const { t } = useLanguage();
   const [params] = useSearchParams();
   const [lesson, setLesson] = useState(params.get("lesson") || lessons[0][0]);
   const selected = lessons.find((x) => x[0] === lesson) || lessons[0];
   return (
     <main className="standard-page">
       <Heading>Agri Learning — Grow Your Knowledge</Heading>
-      <p>{t("Crop care guides and farming tips.")}</p>
+      <p>Crop care guides and farming tips.</p>
       <div className="learning-layout">
         <section className="panel">
           <ResilientImage
             className="lesson-photo"
             src={asset("learning")}
-            alt={t("Rice crop management")}
+            alt="Rice crop management"
           />
-          <h1>{t(selected[0])}</h1>
-          <p>{t(selected[2])}</p>
+          <h1>{selected[0]}</h1>
+          <p>{selected[2]}</p>
           <div className="info-notice">
             <BookOpen />
             <p>
-              {t("This is a reading guide. The reference video duration is")}{" "}
-              {selected[1]}; {t("approved video content needs to be connected before launch.")}
+              This is a reading guide. The reference video duration is{" "}
+              {selected[1]}; approved video content needs to be connected before
+              launch.
             </p>
           </div>
           <Link className="button green" to="/support">
-            {t("Ask an Agri Expert")}
+            Ask an Agri Expert
           </Link>
         </section>
         <aside className="panel">
-          <h2>{t("Learning Library")}</h2>
+          <h2>Learning Library</h2>
           {lessons.map(([name, time]) => (
             <button
               key={name}
@@ -83,7 +82,7 @@ export function Learning() {
             >
               <PlayCircle size={22} />
               <span>
-                {t(name)}
+                {name}
                 <small>{time}</small>
               </span>
             </button>

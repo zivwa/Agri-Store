@@ -1,8 +1,11 @@
+import type { Brand } from "./AdminBrands";
+import { defaultStages, editableStages } from "../../lib/crop-stages";
 import { PlacementFields } from "../../components/PlacementFields";
 import {
   completePlacement,
   emptyPlacement,
   matchesPlacement,
+  pestsFor,
   placementOf,
   sections,
   subcategories,
@@ -16,7 +19,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { api } from "../services/api";
 import { resolveMediaUrl } from "../services/api";
-import { money, messageFor, type Category } from "../services/commerce";
+import { money, messageFor } from "../services/commerce";
 import { Feedback, Pending, useResource } from "../pages/CommercePages";
 import type {
   Product,
@@ -25,6 +28,7 @@ import type {
   Variant,
   TextItem,
   ProductDetails,
+  Category,
 } from "../types/catalog";
 import "../pages/merchandising.css";
 import "./merchandising-admin.css";
@@ -43,7 +47,7 @@ const emptyVariant = (): Variant => ({
   packSize: "",
   mrpPaise: 0,
   pricePaise: 0,
-  stock: null,
+  stock: 0,
 });
 const emptyText = (): TextItem => ({ heading: "", description: "" });
 export function blankProduct(section: string): Product {
@@ -55,7 +59,7 @@ export function blankProduct(section: string): Product {
     brand: "",
     pricePaise: 0,
     currency: "INR",
-    availableStock: null,
+    availableStock: 0,
     active: true,
     categoryIds: [],
     imageUrls: [],
@@ -81,12 +85,14 @@ export function ProductEditor({
   onSaved,
   crops,
   pests,
+  categories,
 }: {
   initial: Product;
   onClose: () => void;
   onSaved: () => void;
   crops: Crop[];
   pests: Pest[];
+  categories?: Pick<Category, "id" | "name">[];
 }) {
   const [p, setP] = useState<Product>({
     ...initial,
@@ -112,19 +118,24 @@ export function ProductEditor({
   });
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  const categories = useResource<Category[]>("/admin/categories");
   const set = <K extends keyof Product>(key: K, value: Product[K]) =>
     setP((old) => ({ ...old, [key]: value }));
-  const details: ProductDetails = p.details ?? {};
+  const brands = useResource<Brand[]>("/brands");
+  const details = p.details ?? {};
   const placement = placementOf(p);
   const [pendingImages, setPendingImages] = useState<File[]>([]);
   const [imageError, setImageError] = useState("");
   const [uploadingImage, setUploadingImage] = useState("");
-  const [imageFolder] = useState(() =>
-    /^[a-z0-9-]{1,80}$/.test(initial.id) ? initial.id : crypto.randomUUID(),
-  );
+  const imageFolder = details.imageFolder ?? "";
+  const kitCrop = crops.find((crop) => crop.slug === placement.crop);
+  const kitCropStages = kitCrop ? editableStages(kitCrop) : [];
+  const kitStages = kitCrop && kitCrop.stages == null && kitCropStages.length === 0
+    ? defaultStages
+    : kitCropStages;
+  const kitPests = pestsFor(placement.crop, pests);
+  const uploadedNewImages = p.imageUrls.some((url) => !initial.imageUrls.includes(url));
   function changePlacement(next: Placement) {
-    if (p.imageUrls.some((url) => !initial.imageUrls.includes(url))) {
+    if (uploadedNewImages) {
       setError(
         "Remove images uploaded in this edit before changing where the product belongs.",
       );
@@ -134,6 +145,9 @@ export function ProductEditor({
     setP((old) => ({
       ...old,
       mainSection: next.section,
+      details: next.section !== placement.section || next.crop !== placement.crop
+        ? { ...old.details, cropStageId: "" }
+        : old.details,
       subCategory: next.type,
       categoryIds: old.mainSection === next.section ? old.categoryIds : [],
       cropTags: usesCrop(next.section)
@@ -152,7 +166,14 @@ export function ProductEditor({
   ) {
     setP((old) => ({ ...old, details: { ...old.details, [key]: value } }));
   }
-  function detailText(key: "tagline" | "howItWorks", label: string) {
+  function detailText(
+    key:
+      | "tagline"
+      | "howItWorks"
+      | "application"
+      | "dosageGuidance",
+    label: string,
+  ) {
     return (
       <label className="merch-wide">
         {label}
@@ -173,43 +194,48 @@ export function ProductEditor({
       </label>
     );
   }
-  function faqRows() {
-    const rows = details.faqs ?? [];
+  function detailRows(
+    key: "passport" | "faqs",
+    title: string,
+    heading: string,
+    description: string,
+  ) {
+    const rows = details[key] ?? [];
     return (
       <fieldset className="merch-repeat">
-        <legend>FAQs</legend>
+        <legend>{title}</legend>
         {rows.map((row, i) => (
           <div className="merch-detail-row" key={i}>
             <label>
-              Question
+              {heading}
               <input
                 required
                 maxLength={200}
                 value={row.heading}
                 onChange={(e) => {
-                  const heading = e.target.value;
+                  const value = e.target.value;
                   setDetail(
-                    "faqs",
+                    key,
                     rows.map((item, j) =>
-                      j === i ? { ...item, heading } : item,
+                      j === i ? { ...item, heading: value } : item,
                     ),
                   );
                 }}
               />
             </label>
             <label>
-              Answer
+              {description}
               <textarea
                 required
                 rows={2}
                 maxLength={4000}
                 value={row.description}
                 onChange={(e) => {
-                  const description = e.target.value;
+                  const value = e.target.value;
                   setDetail(
-                    "faqs",
+                    key,
                     rows.map((item, j) =>
-                      j === i ? { ...item, description } : item,
+                      j === i ? { ...item, description: value } : item,
                     ),
                   );
                 }}
@@ -220,7 +246,7 @@ export function ProductEditor({
               className="merch-add-row"
               onClick={() =>
                 setDetail(
-                  "faqs",
+                  key,
                   rows.filter((_, j) => j !== i),
                 )
               }
@@ -233,15 +259,16 @@ export function ProductEditor({
           type="button"
           className="merch-add-row"
           disabled={rows.length >= 30}
-          onClick={() => setDetail("faqs", [...rows, emptyText()])}
+          onClick={() => setDetail(key, [...rows, emptyText()])}
         >
-          <Plus size={16} /> Add FAQ
+          <Plus size={16} />{" "}
+          {key === "passport" ? "Add passport field" : "Add FAQ"}
         </button>
       </fieldset>
     );
   }
   function editRow<T>(
-    key: "variants" | "benefits" | "sprayTimes" | "precautions",
+    key: "variants" | "benefits",
     index: number,
     patch: Partial<T>,
   ) {
@@ -253,13 +280,13 @@ export function ProductEditor({
     }));
   }
   function append<T>(
-    key: "variants" | "benefits" | "sprayTimes" | "precautions",
+    key: "variants" | "benefits",
     value: T,
   ) {
     setP((old) => ({ ...old, [key]: [...(old[key] as T[]), value] }));
   }
   function remove(
-    key: "variants" | "benefits" | "sprayTimes" | "precautions",
+    key: "variants" | "benefits",
     index: number,
   ) {
     setP((old) => ({
@@ -290,7 +317,8 @@ export function ProductEditor({
         type: placement.type,
         crop: placement.crop,
         pest: placement.pest,
-        product: imageFolder,
+        product: imageFolder.trim(),
+        stage: details.cropStageId,
       },
     });
     const result = response.data;
@@ -332,6 +360,14 @@ export function ProductEditor({
       setError("Complete the section, crop or pest selections before saving.");
       return;
     }
+    if (placement.section === "kits" && !kitStages.some((stage) => stage.id === details.cropStageId)) {
+      setError("Choose a growth stage for this crop.");
+      return;
+    }
+    if (pendingImages.length && !imageFolder.trim()) {
+      setImageError("Enter the product folder name before uploading images.");
+      return;
+    }
     const variants = p.variants || [];
     if (
       !variants.length ||
@@ -341,11 +377,11 @@ export function ProductEditor({
           !v.sku.trim() ||
           v.pricePaise <= 0 ||
           v.mrpPaise < v.pricePaise ||
-          (v.stock != null && v.stock < 0),
+          v.stock < 0,
       )
     ) {
       setError(
-        "Complete each variant with pack size, SKU, MRP, and price.",
+        "Complete each variant with pack size, SKU, MRP, price, and stock.",
       );
       return;
     }
@@ -369,9 +405,7 @@ export function ProductEditor({
       slug: p.slug || slugify(p.name),
       variants,
       pricePaise: Math.min(...variants.map((v) => v.pricePaise)),
-      availableStock: variants.every((variant) => variant.stock != null)
-        ? variants.reduce((sum, variant) => sum + (variant.stock ?? 0), 0)
-        : null,
+      availableStock: variants.reduce((sum, v) => sum + v.stock, 0),
       sku: variants[0].sku,
     };
     setBusy(true);
@@ -403,7 +437,7 @@ export function ProductEditor({
     }
   }
   const textGroup = (
-    key: "benefits" | "precautions" | "sprayTimes",
+    key: "benefits",
     title: string,
   ) => (
     <fieldset className="merch-repeat">
@@ -467,10 +501,53 @@ export function ProductEditor({
             crops={crops}
             pests={pests}
           />
+          {placement.section === "kits" && (
+            <div className="merch-form-grid">
+            <label>
+              Growth stage
+              <select
+                required
+                disabled={!kitCrop || busy || uploadedNewImages}
+                value={details.cropStageId ?? ""}
+                onChange={(event) => setDetail("cropStageId", event.target.value)}
+              >
+                <option value="">{kitCrop ? "Choose a growth stage" : "Choose a crop first"}</option>
+                {kitStages.map((stage) => <option key={stage.id} value={stage.id}>{stage.name}</option>)}
+              </select>
+              {kitCrop && !kitStages.length && <small>Add a stage for this crop in Manage Crops.</small>}
+            </label>
+            <label>
+              Pest or disease (optional)
+              <select
+                disabled={!kitCrop || busy}
+                value={p.pestIds?.[0] ?? ""}
+                onChange={(event) => set("pestIds", event.target.value ? [event.target.value] : [])}
+              >
+                <option value="">Any pest or disease</option>
+                {kitPests.map((issue) => <option key={issue.id} value={issue.slug}>{issue.name}</option>)}
+              </select>
+            </label>
+            </div>
+          )}
+          {placement.section === "store" && categories && (
+            <label>
+              Catalogue category
+              <select
+                value={p.categoryIds[0] ?? ""}
+                onChange={(e) =>
+                  set("categoryIds", e.target.value ? [e.target.value] : [])
+                }
+              >
+                <option value="">Store</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </fieldset>
-        {placement.section === "store" && (
-          <Pending {...categories} retry={categories.reload} />
-        )}
         <h3>Product summary</h3>
         <div className="merch-form-grid">
           <label>
@@ -493,35 +570,30 @@ export function ProductEditor({
             Brand
             <input
               maxLength={120}
+              list="product-brand-options"
               value={p.brand || ""}
               onChange={(e) => set("brand", e.target.value)}
             />
+            <datalist id="product-brand-options">
+              {brands.data?.map(({ name }) => <option key={name} value={name} />)}
+            </datalist>
           </label>
-          {placement.section === "store" && (
-            <label>
-              Product category
-              <select
-                value={p.categoryIds[0] || "products"}
-                onChange={(e) =>
-                  set("categoryIds", e.target.value ? [e.target.value] : [])
-                }
-              >
-                <option value="products">Products</option>
-                {(categories.data || [])
-                  .filter((category) => category.id !== "products")
-                  .map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          )}
         </div>
         <fieldset className="merch-repeat">
           <legend>Product images</legend>
           <label className="merch-upload">
-            Upload PNG, JPEG or WebP
+            Product folder name
+            <input
+              value={imageFolder}
+              maxLength={80}
+              disabled={busy || uploadedNewImages}
+              onChange={(event) => setDetail("imageFolder", event.target.value)}
+              placeholder="e.g. fungicides123"
+            />
+          </label>
+
+          <label className="merch-upload">
+            Upload PNG, JPEG or WebP (5 MB each)
             <input
               type="file"
               disabled={busy}
@@ -606,7 +678,7 @@ export function ProductEditor({
           </div>
         </fieldset>
         <fieldset className="merch-repeat">
-          <legend>Pack sizes and pricing</legend>
+          <legend>Pack sizes and stock</legend>
           {(p.variants || []).map((v, i) => (
             <div className="merch-variant-row" key={i}>
               <input
@@ -657,6 +729,21 @@ export function ProductEditor({
                   }
                 />
               </label>
+              <label>
+                Stock
+                <input
+                  required
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={v.stock}
+                  onChange={(e) =>
+                    editRow<Variant>("variants", i, {
+                      stock: Number(e.target.value),
+                    })
+                  }
+                />
+              </label>
               <button
                 type="button"
                 onClick={() => remove("variants", i)}
@@ -674,7 +761,7 @@ export function ProductEditor({
             <Plus size={16} /> Add pack size
           </button>
         </fieldset>
-        <h3>Product Overview</h3>
+        <h3>Product Description</h3>
         <div className="merch-form-grid">
           {" "}
           <label className="merch-wide">
@@ -686,22 +773,24 @@ export function ProductEditor({
               onChange={(e) => set("description", e.target.value)}
             />
           </label>
+          {detailText("howItWorks", "How It Works")}
         </div>
-        {textGroup("precautions", "Safety Precautions")}
-        <h3>Usage &amp; Dosage</h3>
+        {textGroup("benefits", "Key Highlights")}
+        <h3>How to Use</h3>
         <div className="merch-form-grid">
-          <label className="merch-wide">
-            Dosage guidance
-            <textarea
-              rows={5}
-              maxLength={12000}
-              value={details.dosageGuidance ?? ""}
-              onChange={(e) => setDetail("dosageGuidance", e.target.value)}
+          {detailText("application", "Application instructions")}
+          {detailText("dosageGuidance", "Dosage guidance")}
+          <label>
+            Official product label (HTTPS URL)
+            <input
+              type="url"
+              maxLength={2048}
+              value={details.labelUrl ?? ""}
+              onChange={(e) => setDetail("labelUrl", e.target.value)}
             />
           </label>
         </div>
-        {textGroup("sprayTimes", "Best Time to Spray")}
-        <h3>Product Trust Passport</h3>
+        <h3>Specifications</h3>
         <div className="merch-form-grid">
           <label>
             Technical content
@@ -742,21 +831,44 @@ export function ProductEditor({
             </select>
           </label>
 
-          <label>
-            Official product label (HTTPS URL)
-            <input
-              type="url"
-              maxLength={2048}
-              value={details.labelUrl ?? ""}
-              onChange={(e) => setDetail("labelUrl", e.target.value)}
-            />
-          </label>
         </div>
+        {detailRows(
+          "passport",
+          "Manufacturer and batch details",
+          "Field name",
+          "Value",
+        )}
+        {detailRows("faqs", "FAQs", "Question", "Answer")}
         <div className="merch-form-grid">
-          {detailText("howItWorks", "How It Works")}
+          {!usesCrop(placement.section) && (
+            <label>
+              Approved crops for catalogue filtering
+              <select
+                multiple
+                value={p.cropTags || []}
+                onChange={(e) =>
+                  set(
+                    "cropTags",
+                    Array.from(e.target.selectedOptions, (o) => o.value),
+                  )
+                }
+              >
+                {crops.map((c) => (
+                  <option key={c.id} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+                {p.cropTags
+                  ?.filter((tag) => !crops.some((c) => c.slug === tag))
+                  .map((tag) => (
+                    <option key={tag} value={tag}>
+                      {tag}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
         </div>
-        {textGroup("benefits", "Key Benefits")}
-        {faqRows()}
       </div>
       <div className="merch-editor-footer">
         <label>
@@ -928,6 +1040,7 @@ function SectionProducts({ section }: { section: string }) {
           <option value="">All collections</option>
           <option value="deals-of-the-day">Deals of the Day</option>
           <option value="best-selling">Best Selling Products</option>
+          <option value="trending">Trending Products</option>
           <option value="season-wise">Season-wise Products</option>
           <option value="most-sold">Most Sold Products</option>
         </select>
@@ -958,7 +1071,7 @@ function SectionProducts({ section }: { section: string }) {
                     onClick={() =>
                       setEditing({
                         ...p,
-                        mainSection: placementOf(p).section || section,
+                        mainSection: p.mainSection || section,
                         subCategory:
                           p.subCategory ||
                           (section === "categories"

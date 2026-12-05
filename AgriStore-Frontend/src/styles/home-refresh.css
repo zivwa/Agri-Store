@@ -56,10 +56,10 @@
   transform: translateX(calc(-1 * var(--promotion-step)));
 }
 .promotion-track.forward {
-  animation: promotion-forward 320ms ease-in-out;
+  animation: promotion-forward 480ms ease-in-out;
 }
 .promotion-track.backward {
-  animation: promotion-backward 320ms ease-in-out;
+  animation: promotion-backward 480ms ease-in-out;
 }
 .promotion-carousel .promotion {
   display: flex;
@@ -116,8 +116,7 @@
 .crop-clip-card img {
   display: block;
   width: 100%;
-  height: clamp(110px, 12vw, 160px);
-  object-fit: cover;
+  height: auto;
 }
 .crop-clip-playback {
   position: absolute;
@@ -157,17 +156,18 @@
   border: 0;
   background: transparent;
 }
-.promotion-controls > .promotion-arrow {
+.promotion-controls > :first-child,
+.promotion-controls > :last-child {
   position: absolute;
   top: calc((100% - 41px) / 2);
   transform: translateY(-50%);
   z-index: 1;
   box-shadow: 0 2px 8px #081d1533;
 }
-.promotion-arrow.previous {
+.promotion-controls > :first-child {
   left: -12px;
 }
-.promotion-arrow.next {
+.promotion-controls > :last-child {
   right: -12px;
 }
 .promotion-dot > span {
@@ -474,13 +474,13 @@
     grid-column: 1 / -1;
   }
 }
-.benefits-banner > img {
+.home-benefits-banner > img {
   display: none;
   width: 100%;
   height: auto;
   border-radius: 18px;
 }
-.benefits-banner > .trust-strip-featured {
+.home-benefits-banner > .trust-strip-featured {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
   padding: 18px 10px;
@@ -489,7 +489,7 @@
   background: linear-gradient(110deg, #f5f9ee, #e4f2e9);
   color: #365345;
 }
-.benefits-banner > .trust-strip-featured > div:nth-child(n) {
+.home-benefits-banner > .trust-strip-featured > div:nth-child(n) {
   grid-column: auto;
   flex-direction: column;
   gap: 8px;
@@ -499,10 +499,10 @@
   background: transparent;
   text-align: center;
 }
-.benefits-banner > .trust-strip-featured b {
+.home-benefits-banner > .trust-strip-featured b {
   color: #124a37;
 }
-.benefits-banner > .trust-strip-featured svg {
+.home-benefits-banner > .trust-strip-featured svg {
   flex: none;
   width: 44px;
   height: 44px;
@@ -511,28 +511,11 @@
   color: #1b684e;
   box-shadow: 0 2px 8px #1b684e24;
 }
-@media (max-width: 560px) {
-  .benefits-banner > .trust-strip-featured {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 8px 4px;
-  }
-  .benefits-banner > .trust-strip-featured > div:nth-child(n) {
-    gap: 4px;
-    padding: 6px 2px;
-    font-size: 9px;
-    line-height: 1.15;
-  }
-  .benefits-banner > .trust-strip-featured svg {
-    width: 28px;
-    height: 28px;
-    padding: 5px;
-  }
-}
 @media (min-width: 741px) {
-  .benefits-banner > img {
+  .home-benefits-banner > img {
     display: block;
   }
-  .benefits-banner > .trust-strip-featured {
+  .home-benefits-banner > .trust-strip-featured {
     display: none;
   }
 }
@@ -888,20 +871,12 @@
     font-size: 18px;
   }
   .home-page .brand-strip {
-    display: flex;
-    flex-wrap: nowrap;
     gap: 9px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    padding-bottom: 6px;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .home-page .brand-strip > a {
-    flex: 0 0 128px;
     height: 98px;
     padding: 14px;
-    scroll-snap-align: start;
   }
   .home-page .brand-strip img {
     height: 65px;
@@ -1146,30 +1121,17 @@
   }
 }
 @media (max-width: 590px) {
-  .seed-brands {
-    min-width: 0;
-  }
   .home-crop-care {
     grid-template-columns: minmax(115px, 0.8fr) minmax(0, 1fr);
     gap: 6px;
   }
   .seed-brand-grid {
-    display: flex;
-    flex-wrap: nowrap;
     gap: 8px;
-    min-width: 0;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    padding-bottom: 6px;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
   }
   .seed-brand-grid > a {
-    flex: 0 0 100px;
     min-height: 74px;
     padding: 6px;
     font-size: 11px;
-    scroll-snap-align: start;
   }
   .seed-brand-grid img {
     height: 43px;
@@ -1246,18 +1208,7 @@
 }
 @media (max-width: 680px) {
   .organic-farming-grid {
-    grid-template-columns: repeat(4, minmax(150px, 46vw));
-    grid-auto-flow: column;
-    overflow-x: auto;
-    padding-bottom: 6px;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .organic-farming-grid::-webkit-scrollbar {
-    display: none;
-  }
-  .organic-farming-card {
-    scroll-snap-align: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

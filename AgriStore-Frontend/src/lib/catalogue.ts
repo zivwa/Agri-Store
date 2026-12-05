@@ -1,21 +1,13 @@
 import type { Product } from "../types";
-export function matchesCategoryId(
-  product: { categoryIds?: string[] } | undefined,
-  categoryId: string,
-) {
-  return Boolean(categoryId && product?.categoryIds?.includes(categoryId));
-}
 export function matchesCategory(product: Product, category: string) {
-  const productCategories = [product.category, ...(product.categories ?? [])];
   return (
     category === "All Products" ||
-    productCategories.includes(category) ||
-    (category === "Fertilizers" &&
-      productCategories.includes("Crop Nutrition")) ||
+    product.category === category ||
+    (["Fertilizers", "Crop Nutrition"].includes(category) && ["Crop Nutrition", "Nutrients", "N.P.K"].includes(product.category)) ||
     (category === "Crop Protection" &&
-      productCategories.some((value) =>
-        ["Pest Management", "Disease Control"].includes(value),
-      ))
+      ["Pest Management", "Disease Control", "Insecticides", "Herbicides", "Fungicides"].includes(product.category)) ||
+    (category === "Pest Management" && ["Insecticides", "Herbicides"].includes(product.category)) ||
+    (category === "Disease Control" && product.category === "Fungicides")
   );
 }
 export function matchesCrop(product: Product, crop: string) {

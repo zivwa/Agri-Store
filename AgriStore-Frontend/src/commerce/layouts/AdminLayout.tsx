@@ -13,6 +13,7 @@ import {
   ShoppingBag,
   Tags,
   BadgePercent,
+  Images,
   Users,
   ChartColumn,
   Settings,
@@ -28,7 +29,10 @@ const routes = [
   { to: "/admin/pests", label: "Pests & Diseases", icon: Bug },
   { to: "/admin/inventory", label: "Inventory", icon: Package },
   { to: "/admin/categories", label: "Categories", icon: Tags },
+  { to: "/admin/brands", label: "Brands", icon: Tags },
   { to: "/admin/offers", label: "Offers", icon: BadgePercent },
+  { to: "/admin/deal-slides", label: "Deals of the Day", icon: Images },
+  { to: "/admin/home-banners", label: "Homepage Banners", icon: Images },
   { to: "/admin/customers", label: "Customers", icon: Users },
   { to: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { to: "/admin/shipping", label: "Shipping", icon: ShoppingBag },
@@ -79,17 +83,14 @@ export default function AdminLayout() {
               {to === "/admin/products" && productsOpen && (
                 <div className="admin-subnav" aria-label="Product sections">
                   {[
+                    ["categories", "Categories"],
                     ["pest", "Pest Control"],
                     ["kits", "Complete Crop Kit"],
                     ["store", "Store"],
-                    ["seeds", "Seeds"],
-                    ["insecticides", "Insecticides"],
-                    ["fungicides", "Fungicides"],
-                    ["herbicides", "Herbicides"],
-                    ["growth-promoters", "Growth Promoters"],
-                    ["nutrients", "Nutrients"],
-                    ["npk-micronutrients", "NPK & Micronutrients"],
+                    ["npk-store", "N.P.K Store"],
+                    ["store-seeds", "Store Seeds"],
                     ["organic", "Organic and Natural Farming"],
+                    ["nutrients", "Crop Nutrition"],
                   ].map(([id, name]) => (
                     <NavLink key={id} to={`/admin/products/sections/${id}`}>
                       {name}

@@ -1,0 +1,13 @@
+/AgriStore-Frontend-Original/
+/.dosage-word-render/
+/agristore-backend/data/
+/agristore-backend/target/
+/agristore-backend/uploads/
+**/node_modules/
+**/dist/
+**/.env
+**/.env.*
+!**/.env.example
+**/*.tsbuildinfo
+**/firebase-service-account*.json
+*.zip

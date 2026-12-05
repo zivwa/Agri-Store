@@ -1,4 +1,13 @@
-export const commerceHindi: Record<string, string> = {
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+
+export type Language = "en" | "hi";
+const hindi: Record<string, string> = {
   "Better crops. Healthier tomorrow.": "बेहतर फसलें। स्वस्थ कल।",
   Wishlist: "पसंदीदा",
   Cart: "कार्ट",
@@ -309,6 +318,7 @@ export const commerceHindi: Record<string, string> = {
   "Crop protection": "फसल सुरक्षा",
   "Shipping policy": "डिलीवरी नीति",
   "Return policy": "वापसी नीति",
+  "Image credits": "चित्र श्रेय",
   "Protect your crops from damage. Click on your crop to find solutions for pests and diseases.":
     "फसल को नुकसान से बचाएँ। कीट और रोग के उपाय पाने के लिए अपनी फसल चुनें।",
   "Find your next farm essential.": "खेती के ज़रूरी उत्पाद खोजें।",
@@ -393,10 +403,51 @@ export const commerceHindi: Record<string, string> = {
     "इस पिन के लिए डाकघर नहीं मिला। पास का शहर या अपना स्थान चुनें।",
   "AgriStore brings crop care and farm essentials into one shopping experience.":
     "एग्रीस्टोर फसल देखभाल और खेती के ज़रूरी उत्पाद एक ही स्थान पर लाता है।",
+  "Development store · no real payments or deliveries.":
+    "विकास संस्करण · वास्तविक भुगतान या डिलीवरी नहीं।",
   "View purchases and track progress": "खरीदारी और डिलीवरी की स्थिति देखें",
   "Manage delivery locations": "डिलीवरी के पते प्रबंधित करें",
 };
 
+type State = {
+  language: Language;
+  setLanguage: (value: Language) => void;
+  t: (value: string) => string;
+};
+const context = createContext<State>({
+  language: "en",
+  setLanguage: () => {},
+  t: (value) => value,
+});
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [language, setLanguage] = useState<Language>(() => {
+    try {
+      return localStorage.getItem("agristore-language") === "hi" ? "hi" : "en";
+    } catch {
+      return "en";
+    }
+  });
+  useEffect(() => {
+    document.documentElement.lang = language;
+    try {
+      localStorage.setItem("agristore-language", language);
+    } catch {
+      /* Storage may be unavailable. */
+    }
+  }, [language]);
+  return (
+    <context.Provider
+      value={{
+        language,
+        setLanguage,
+        t: (value) => (language === "hi" ? hindi[value] || value : value),
+      }}
+    >
+      {children}
+    </context.Provider>
+  );
+}
+export const useLanguage = () => useContext(context);
 export function localize<T>(value: T, t: (text: string) => string): T {
   if (typeof value === "string") return t(value) as T;
   if (Array.isArray(value)) return value.map((item) => localize(item, t)) as T;

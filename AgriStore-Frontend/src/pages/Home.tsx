@@ -1,3 +1,6 @@
+import { resolveMediaUrl } from "../commerce/services/api";
+import { cropClips, dealSlideSources, featureData, type DealSlides } from "../commerce/services/dealSlides";
+import { useResource } from "../commerce/pages/CommercePages";
 import { ResilientImage } from "../components/ResilientImage";
 import { useCatalogue } from "../context/Catalogue";
 import { Fragment, useEffect, useState } from "react";
@@ -13,6 +16,7 @@ import {
 } from "lucide-react";
 import {
   asset,
+  products as originalProducts,
   categories,
   crops,
   stages,
@@ -21,23 +25,8 @@ import {
 import { useLanguage } from "../context/Language";
 import { brandLogos, seedBrands } from "../data/brands";
 import { farmingInputs } from "../data/farming-inputs";
-import {
-  BenefitsBanner,
-  Heading,
-  Hero,
-  ProductCard,
-  TrustStrip,
-} from "../components/ui";
+import { Heading, Hero, ProductCard, TrustStrip } from "../components/ui";
 import { matchesCategory } from "../lib/catalogue";
-
-const featuredDealIds = [
-  "paddy-seeds",
-  "imidacloprid",
-  "iffco-npk",
-  "mancozeb",
-  "knapsack-sprayer",
-  "humic-acid",
-];
 
 function PestControlBanner() {
   const { language } = useLanguage();
@@ -82,7 +71,7 @@ function PestControlBanner() {
   );
 }
 
-function OrganicFarmingSection() {
+export function OrganicFarmingSection() {
   const { t } = useLanguage();
   return (
     <section
@@ -189,7 +178,7 @@ function CategoryProductRows() {
             </Heading>
             {items.length > 0 ? (
               <div className="home-category-products">
-                {items.map((product) => (
+                {items.slice(0, 4).map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>
@@ -201,7 +190,17 @@ function CategoryProductRows() {
           </section>
           {title === "Seeds" && <CategoryBrands category="Seeds" />}
           {title === "Crop Nutrition" && (
-            <BenefitsBanner />
+            <div className="home-benefits-banner">
+              <ResilientImage
+                src={asset("home-benefits-banner")}
+                alt="100% genuine and branded products, Pan-India delivery, secure payments, and expert agri support."
+                lang="en"
+                width={2138}
+                height={314}
+                loading="lazy"
+              />
+              <TrustStrip featured showReturns={false} />
+            </div>
           )}
           {title === "Pest Management" && (
             <CategoryBrands category="Crop Protection" />
@@ -212,56 +211,20 @@ function CategoryProductRows() {
   );
 }
 
-const featureData = [
-  [
-    "deals",
-    "Deals of the Day",
-    "Big savings on top farm inputs.",
-    "Shop Now",
-    "/offers",
-    "Farmer favourites",
-    "deals-promo-hd",
-  ],
-  [
-    "seasonal",
-    "Seasonal Offers",
-    "Special prices for the current crop season.",
-    "Explore Offers",
-    "/offers?season=current",
-    "Grow with the season",
-    "seasonal-promo-hd",
-  ],
-  [
-    "kits",
-    "Crop Kits",
-    "Complete, value-packed crop solutions.",
-    "Shop Crop Kits",
-    "/crop-kits",
-    "From sowing to harvest",
-    "kits-promo-hd",
-  ],
-  [
-    "brands",
-    "Top Brands",
-    "Trusted agricultural inputs in one place.",
-    "Explore Brands",
-    "/brands",
-    "Grower-trusted names",
-    "brands-promo-hd",
-  ],
-];
 function PromotionCard({
   feature,
   carousel = false,
+  imageOverride,
 }: {
   feature: (typeof featureData)[number];
   carousel?: boolean;
+  imageOverride?: string;
 }) {
   const { t } = useLanguage();
   const [theme, title, text, cta, to, eyebrow, image] = feature;
   return (
     <Link to={to} className={"promotion promotion-" + theme}>
-      <ResilientImage src={asset(carousel ? "carousel-promo-" + theme : image)} alt="" />
+      <ResilientImage src={imageOverride || asset(carousel ? "carousel-promo-" + theme : image)} alt="" />
       <div className="promotion-copy">
         <span className="promotion-symbol">
           <Sprout size={16} aria-hidden="true" />
@@ -275,14 +238,7 @@ function PromotionCard({
   );
 }
 
-const cropClips = [
-  ["cotton", "Cotton field"],
-  ["groundnut", "Groundnut plants"],
-  ["chilli", "Chilli plants"],
-  ["flower", "Flower close-up"],
-] as const;
-
-function PromotionCarousel({ showClips = false }: { showClips?: boolean }) {
+export function PromotionCarousel({ showClips = false }: { showClips?: boolean }) {
   const { t } = useLanguage();
   const [slide, setSlide] = useState({ index: 0, direction: "" });
   const [hovered, setHovered] = useState(false);
@@ -290,19 +246,13 @@ function PromotionCarousel({ showClips = false }: { showClips?: boolean }) {
   const [visibleCount, setVisibleCount] = useState(3);
   const [reducedMotion, setReducedMotion] = useState(true);
   const [paused, setPaused] = useState(false);
+  const slides = useResource<DealSlides>(showClips ? "/deal-slides" : "/home-banners");
   const count = showClips ? cropClips.length : featureData.length;
   const labels = showClips
     ? cropClips.map(([, label]) => label)
     : featureData.map(([, title]) => title);
   const rotating = !reducedMotion && !hovered && !focused && !paused;
   const slideIndex = (index: number) => (index + count) % count;
-
-  function move(step: number) {
-    setSlide(({ index }) => ({
-      index: slideIndex(index + step),
-      direction: step < 0 ? "backward" : "forward",
-    }));
-  }
 
   useEffect(() => {
     const mobile = window.matchMedia("(max-width: 580px)");
@@ -331,10 +281,17 @@ function PromotionCarousel({ showClips = false }: { showClips?: boolean }) {
             direction: "forward",
           }));
       },
-      showClips ? 10000 : 2000,
+      showClips ? 10000 : 6000,
     );
     return () => window.clearInterval(timer);
   }, [rotating, slide.index, count, showClips]);
+
+  function move(step: number) {
+    setSlide(({ index }) => ({
+      index: slideIndex(index + step),
+      direction: step < 0 ? "backward" : "forward",
+    }));
+  }
 
   return (
     <section
@@ -359,29 +316,25 @@ function PromotionCarousel({ showClips = false }: { showClips?: boolean }) {
         <div className={`promotion-track ${slide.direction}`} key={slide.index}>
           {[-1, 0, 1, 2, 3, 4].map((offset) => {
             const index = slideIndex(slide.index + offset);
+            const sources = showClips ? dealSlideSources(slides.data, index) : null;
             return (
               <div key={offset} inert={offset < 0 || offset >= visibleCount}>
-                {showClips ? (
+                {sources ? (
                   <picture className="crop-clip-card">
-                    <source
-                      media="(prefers-reduced-motion: reduce)"
-                      srcSet={asset(
-                        "home-clip-" + cropClips[index][0] + "-poster",
-                      )}
-                    />
+                    <source media="(prefers-reduced-motion: reduce)" srcSet={sources.poster} />
                     <ResilientImage
-                      src={asset(
-                        "home-clip-" +
-                          cropClips[index][0] +
-                          (paused ? "-poster" : ""),
-                      )}
-                      alt={t(cropClips[index][1])}
+                      src={paused ? sources.poster : sources.image}
+                      alt={slides.data?.[index + 1] ? `Deal ${index + 1}` : t(cropClips[index][1])}
                       width={480}
                       height={271}
                     />
                   </picture>
                 ) : (
-                  <PromotionCard feature={featureData[index]} carousel />
+                  <PromotionCard
+                    feature={featureData[index]}
+                    carousel
+                    imageOverride={resolveMediaUrl(slides.data?.[index + 1]?.imageUrl)}
+                  />
                 )}
               </div>
             );
@@ -390,10 +343,11 @@ function PromotionCarousel({ showClips = false }: { showClips?: boolean }) {
       </div>
       <div className="promotion-controls">
         <button
-          className="promotion-arrow previous"
           type="button"
           onClick={() => move(-1)}
-          aria-label={t(showClips ? "Previous crop clip" : "Previous promotion")}
+          aria-label={t(
+            showClips ? "Previous crop clip" : "Previous promotion",
+          )}
         >
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
@@ -410,7 +364,6 @@ function PromotionCarousel({ showClips = false }: { showClips?: boolean }) {
           </button>
         ))}
         <button
-          className="promotion-arrow next"
           type="button"
           onClick={() => move(1)}
           aria-label={t(showClips ? "Next crop clip" : "Next promotion")}
@@ -464,9 +417,14 @@ export default function Home({
   const [slide, setSlide] = useState(0),
     [dealOffset, setDealOffset] = useState(0);
   const { products } = useCatalogue();
-  const deals = featuredDealIds.flatMap((id) =>
-    products.filter((product) => product.id === id),
-  );
+  const deals = [
+    originalProducts[0].id,
+    originalProducts[10].id,
+    originalProducts[1].id,
+    originalProducts[11].id,
+    originalProducts[7].id,
+    originalProducts[4].id,
+  ].flatMap((id) => products.filter((product) => product.id === id));
   const chosen = Array.from(
     { length: deals.length },
     (_, i) => deals[(i + dealOffset) % deals.length],
@@ -546,53 +504,49 @@ export default function Home({
           </>
         )}
         <div className={classic || companion ? "" : "home-stack"}>
-          {deals.length > 0 && (
-            <section>
-              <Heading to="/offers" label={t("View All Deals")}>
-                {companion ? (
-                  "Featured Products"
-                ) : classic ? (
-                  "Seasonal Deals & Offers"
-                ) : (
-                  <>
-                    {t("Deals of the Day")} <span className="lightning">ϟ</span>
-                    <span className="countdown">{t("Limited-time deals")}</span>
-                  </>
-                )}
-              </Heading>
-              <div className="carousel-products">
-                <button
-                  className="carousel-prev"
-                  aria-label="Previous deals"
-                  onClick={() =>
-                    setDealOffset(
-                      (dealOffset + deals.length - 1) % deals.length,
+          <section>
+            <Heading to="/offers" label={t("View All Deals")}>
+              {companion ? (
+                "Featured Products"
+              ) : classic ? (
+                "Seasonal Deals & Offers"
+              ) : (
+                <>
+                  {t("Deals of the Day")} <span className="lightning">ϟ</span>
+                  <span className="countdown">{t("Limited-time deals")}</span>
+                </>
+              )}
+            </Heading>
+            <div className="carousel-products">
+              <button
+                className="carousel-prev"
+                aria-label="Previous deals"
+                onClick={() =>
+                  setDealOffset((dealOffset + deals.length - 1) % deals.length)
+                }
+              >
+                <ChevronLeft size={20} />
+              </button>
+              <div className={"product-grid " + "six-cols"}>
+                {(classic || companion
+                  ? Array.from(
+                      { length: deals.length },
+                      (_, i) => deals[(i + dealOffset) % deals.length],
                     )
-                  }
-                >
-                  <ChevronLeft size={20} />
-                </button>
-                <div className={"product-grid " + "six-cols"}>
-                  {(classic || companion
-                    ? Array.from(
-                        { length: deals.length },
-                        (_, i) => deals[(i + dealOffset) % deals.length],
-                      )
-                    : chosen
-                  ).map((p) => (
-                    <ProductCard key={p.id} product={p} compact />
-                  ))}
-                </div>
-                <button
-                  className="carousel-next"
-                  aria-label="Next deals"
-                  onClick={() => setDealOffset((dealOffset + 1) % deals.length)}
-                >
-                  <ChevronRight size={20} />
-                </button>
+                  : chosen
+                ).map((p) => (
+                  <ProductCard key={p.id} product={p} compact />
+                ))}
               </div>
-            </section>
-          )}
+              <button
+                className="carousel-next"
+                aria-label="Next deals"
+                onClick={() => setDealOffset((dealOffset + 1) % deals.length)}
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          </section>
           {storeHome && (
             <div>
               <PromotionCarousel showClips />

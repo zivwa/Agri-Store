@@ -2,26 +2,17 @@ import type { Crop, Pest, Product } from "../commerce/types/catalog";
 
 export const sections: Record<string, { title: string; categoryId?: string }> =
   {
+    categories: { title: "Categories" },
     pest: { title: "Pest Control", categoryId: "pest-control" },
     kits: { title: "Complete Crop Kit", categoryId: "crop-kits" },
     store: { title: "Store", categoryId: "products" },
-    seeds: { title: "Seeds", categoryId: "seeds" },
-    insecticides: { title: "Insecticides", categoryId: "insecticides" },
-    fungicides: { title: "Fungicides", categoryId: "fungicides" },
-    herbicides: { title: "Herbicides", categoryId: "herbicides" },
-    "growth-promoters": {
-      title: "Growth Promoters",
-      categoryId: "growth-promoters",
-    },
-    nutrients: { title: "Nutrients", categoryId: "nutrients" },
-    "npk-micronutrients": {
-      title: "NPK & Micronutrients",
-      categoryId: "npk",
-    },
+    "npk-store": { title: "N.P.K Store", categoryId: "npk" },
+    "store-seeds": { title: "Store Seeds", categoryId: "seeds" },
     organic: {
       title: "Organic and Natural Farming",
       categoryId: "organic-natural",
     },
+    nutrients: { title: "Crop Nutrition", categoryId: "nutrients" },
   };
 export const subcategories = [
   "Seeds",
@@ -43,6 +34,24 @@ export const subcategories = [
     "npk",
   ][i],
 }));
+const sectionCategoryLabels: Record<string, string> = {
+  pest: "Pest Management",
+  kits: "Crop Kits",
+  nutrients: "Crop Nutrition",
+  "npk-store": "N.P.K",
+  "store-seeds": "Seeds",
+  organic: "Organic and Natural Farming Kit",
+};
+
+export function storefrontCategory(product: Product, names: ReadonlyMap<string, string>) {
+  const placement = placementOf(product);
+  if (product.mainSection && sectionCategoryLabels[placement.section]) {
+    return sectionCategoryLabels[placement.section];
+  }
+  const categoryId = placement.section === "categories" ? placement.type : product.categoryIds[0];
+  return subcategories.find(({ id }) => id === categoryId)?.name ?? names.get(categoryId) ?? "";
+}
+
 const organicTypes = [
   { name: "Organic Manure", id: "organic-manure" },
   { name: "Nano Fertilizer", id: "nano-fertilizer" },
@@ -103,14 +112,18 @@ export function pestsFor(crop: string, pests: Pest[]) {
 
 export function placementOf(product: Product): Placement {
   const section =
-    (sections[product.mainSection ?? ""] ? product.mainSection : "") ||
+    product.mainSection ||
     Object.entries(sections).find(
       ([, value]) =>
         value.categoryId &&
         value.categoryId !== "products" &&
         product.categoryIds.includes(value.categoryId),
     )?.[0] ||
-    "store";
+    (product.categoryIds.some((id) =>
+      subcategories.some((category) => category.id === id),
+    )
+      ? "categories"
+      : "store");
   return {
     section,
     type:

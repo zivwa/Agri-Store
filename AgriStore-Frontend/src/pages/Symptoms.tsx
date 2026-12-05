@@ -21,15 +21,13 @@ import { asset, products } from "../data/catalogue";
 import { Heading, ProductCard } from "../components/ui";
 import { useStore } from "../context/Store";
 import { readStore, writeStore } from "../services/storage";
-import { useLanguage } from "../context/Language";
 export function Symptoms() {
-  const { t } = useLanguage();
   const [params] = useSearchParams();
   const [issue, setIssue] = useState(params.get("issue") || "Leaf Spots");
   return (
     <main className="standard-page">
       <Heading>Symptom Explorer</Heading>
-      <p>{t("Select the problem you are seeing in your crop.")}</p>
+      <p>Select the problem you are seeing in your crop.</p>
       <div className="symptom-choice">
         {[
           ["leaf-spots", "Leaf Spots"],
@@ -43,32 +41,32 @@ export function Symptoms() {
             onClick={() => setIssue(label)}
           >
             <ResilientImage src={asset("symptom-" + img)} alt="" />
-            <b>{t(label)}</b>
+            <b>{label}</b>
           </button>
         ))}
       </div>
       <section className="panel symptom-advice">
-        <h2>{t(issue)}</h2>
+        <h2>{issue}</h2>
         <p>
-          {t(issue === "Leaf Spots"
+          {issue === "Leaf Spots"
             ? "Spots can be caused by several diseases, nutrient issues or environmental damage. Check the pattern, affected leaf surfaces and spread."
             : issue === "Yellowing"
               ? "Yellowing may be associated with nutrient imbalance, moisture stress or other crop problems. Note whether older or newer leaves are affected."
               : issue === "Pest Attack"
                 ? "Look for insects, eggs, feeding marks and damage on both sides of the leaves. Record the affected area and growth stage."
-                : "Stunted growth can have several causes, including water stress, root damage and nutrient imbalance. Compare affected and healthy plants.")}
+                : "Stunted growth can have several causes, including water stress, root damage and nutrient imbalance. Compare affected and healthy plants."}
         </p>
-        <h3>{t("What to share with an expert")}</h3>
+        <h3>What to share with an expert</h3>
         <ul>
-          <li>{t("Close-up photos and a full plant photo")}</li>
-          <li>{t("Crop, age and growth stage")}</li>
-          <li>{t("Recent irrigation, fertilizer and pesticide applications")}</li>
+          <li>Close-up photos and a full plant photo</li>
+          <li>Crop, age and growth stage</li>
+          <li>Recent irrigation, fertilizer and pesticide applications</li>
         </ul>
         <Link className="button green" to="/crop-doctor">
-          {t("Upload Crop Photos")}
+          Upload Crop Photos
         </Link>{" "}
         <Link className="button outline" to="/support">
-          {t("Contact an Agronomist")}
+          Contact an Agronomist
         </Link>
       </section>
     </main>

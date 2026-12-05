@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   Camera,
@@ -17,28 +18,39 @@ import {
 } from "lucide-react";
 import { asset, products } from "../data/catalogue";
 import { Heading, ProductCard } from "../components/ui";
-import { useLanguage } from "../context/Language";
+import { useStore } from "../context/Store";
+import { readStore, writeStore } from "../services/storage";
 export function SettingsPage() {
-  const { language, setLanguage, t } = useLanguage();
+  const store = useStore();
+  const [language, setLanguage] = useState(() =>
+    readStore("language", "English"),
+  );
   return (
     <main className="standard-page">
-      <Heading>{t("Farm Settings")}</Heading>
+      <Heading>Farm Settings</Heading>
       <section className="panel">
         <label>
-          {t("Preferred Language")}
+          Preferred Language
           <select
             value={language}
             onChange={(e) => {
-              setLanguage(e.target.value === "hi" ? "hi" : "en");
+              setLanguage(e.target.value);
+              writeStore("language", e.target.value);
+              store.notify(
+                "Language preference saved. Translated content needs to be connected.",
+              );
             }}
           >
-            <option value="en">English</option>
-            <option value="hi">हिंदी</option>
+            {["English", "ಕನ್ನಡ", "తెలుగు", "हिंदी", "தமிழ்", "मराठी"].map((l) => (
+              <option key={l}>{l}</option>
+            ))}
           </select>
         </label>
-        <p>{t("Your farm profile, cart, wishlist and notes are saved on this browser.")}</p>
+        <p>
+          Your farm profile, cart, wishlist and notes are saved on this browser.
+        </p>
         <Link to="/my-farm" className="button green">
-          {t("Edit My Farm Profile")}
+          Edit My Farm Profile
         </Link>
       </section>
     </main>

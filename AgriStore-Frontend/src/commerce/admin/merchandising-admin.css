@@ -58,3 +58,36 @@
   margin: 0;
   accent-color: #034c37;
 }
+
+.deal-slide-editor {
+  display: grid;
+  grid-template-columns: minmax(180px, 300px) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.deal-slide-editor > img {
+  width: 100%;
+  aspect-ratio: 480 / 271;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.deal-slide-editor h2 {
+  margin: 0 0 12px;
+}
+
+.deal-slide-editor .merch-upload {
+  margin-bottom: 12px;
+}
+
+.deal-slide-editor input {
+  min-width: 0;
+  width: 100%;
+}
+
+@media (max-width: 650px) {
+  .deal-slide-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
