@@ -14,9 +14,7 @@ import { products, asset, money } from "../data/catalogue";
 import { useStore } from "../context/Store";
 import { cartTotals } from "../lib/cart";
 import { EmptyState, Heading, ProductCard } from "../components/ui";
-import { useLanguage } from "../context/Language";
 export function Compare() {
-  const { t } = useLanguage();
   const store = useStore(),
     navigate = useNavigate();
   const selected = products.filter((p) => store.compare.includes(p.id));
@@ -24,9 +22,8 @@ export function Compare() {
     <main className="standard-page">
       <Heading>Product Comparison</Heading>
       <p>
-        {t(
-          "Compare up to 3 products. Composition and crop suitability must be checked against official labels.",
-        )}
+        Compare up to 3 products. Composition and crop suitability must be
+        checked against official labels.
       </p>
       {selected.length ? (
         <div className="comparison-table-wrap">
@@ -40,7 +37,7 @@ export function Compare() {
                       className="remove-compare"
                       onClick={() => store.comparison(p.id)}
                     >
-                      {t("Remove")} ✕
+                      Remove ✕
                     </button>
                     <Link to={"/product/" + p.id}>
                       <ResilientImage src={asset(p.image)} alt="" />
@@ -56,16 +53,11 @@ export function Compare() {
                 ["Brand", (p: any) => p.brand],
                 ["Category", (p: any) => p.category],
                 ["Pack Size", (p: any) => p.pack],
-                ["Rating", (p: any) => p.rating + " / 5"],
                 ["Crops", (p: any) => p.crop.join(", ")],
-                [
-                  "Stock",
-                  (p: any) =>
-                    p.stock == null ? "—" : p.stock + " " + t("available"),
-                ],
+                ["Stock", (p: any) => p.stock + " available"],
               ].map(([label, get]) => (
                 <tr key={label as string}>
-                  <th>{t(label as string)}</th>
+                  <th>{label as string}</th>
                   {selected.map((p) => (
                     <td key={p.id}>{(get as (p: any) => string)(p)}</td>
                   ))}
@@ -80,7 +72,7 @@ export function Compare() {
                       onClick={() => store.add(p)}
                     >
                       <ShoppingCart size={16} />
-                      {t("Add to Cart")}
+                      Add to Cart
                     </button>
                   </td>
                 ))}
@@ -89,12 +81,12 @@ export function Compare() {
           </table>
         </div>
       ) : (
-        <EmptyState title="No products are selected for comparison.">
-          Browse the shop to explore available products.
+        <EmptyState title="Choose products to compare">
+          Select the Compare checkbox on shop products. You can add up to three.
         </EmptyState>
       )}
       <button className="button outline" onClick={() => navigate("/shop")}>
-        {t("Continue Shopping")}
+        Add Products to Compare
       </button>
     </main>
   );

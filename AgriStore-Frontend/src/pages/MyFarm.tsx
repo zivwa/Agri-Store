@@ -26,12 +26,11 @@ import {
 import { asset, products, stages } from "../data/catalogue";
 import { Hero, ProductCard, Heading } from "../components/ui";
 import { useStore } from "../context/Store";
-import { useLanguage } from "../context/Language";
 import type { FarmProfile } from "../types";
 export default function MyFarm() {
   const store = useStore();
-  const { language, setLanguage, t } = useLanguage();
   const [profile, setProfile] = useState<FarmProfile>(store.farm),
+    [language, setLanguage] = useState("English"),
     [reminders, setReminders] = useState([true, true, true]);
   const crop = store.farm.crop;
   return (
@@ -39,8 +38,8 @@ export default function MyFarm() {
       <aside className="farm-sidebar">
         <h2>
           <Sprout />
-          {t("Crop Solutions")}
-          <br />{t("& My Farm")}
+          Crop Solutions
+          <br />& My Farm
         </h2>
         {[
           [Home, "My Farm (Dashboard)", "/my-farm"],
@@ -60,20 +59,20 @@ export default function MyFarm() {
               to={to as string}
             >
               <I size={21} />
-              {t(label as string)}
+              {label as string}
             </Link>
           );
         })}
         <ResilientImage
           className="farm-sidebar-banner"
           src={asset("farm-sidebar")}
-          alt={t("Your personalized farming companion")}
+          alt="Your personalized farming companion"
         />
       </aside>
       <div className="farm-content">
         <Hero
           image="farm-hero"
-          label={t("My Farm — Personalized Crop Solutions for Higher Yield")}
+          label="My Farm — Personalized Crop Solutions for Higher Yield"
           to="/crop-solutions"
         />
         <main className="farm-dashboard">
@@ -87,11 +86,11 @@ export default function MyFarm() {
             >
               <h2>
                 <Sprout />
-                {t("My Farm Profile")}
+                My Farm Profile
               </h2>
               <div>
                 <label>
-                  {t("Crop")}
+                  Crop
                   <select
                     value={profile.crop}
                     onChange={(e) =>
@@ -106,12 +105,12 @@ export default function MyFarm() {
                       "Chilli",
                       "Sugarcane",
                     ].map((x) => (
-                      <option key={x} value={x}>{t(x)}</option>
+                      <option key={x}>{x}</option>
                     ))}
                   </select>
                 </label>
                 <label>
-                  {t("Location")}
+                  Location
                   <select
                     value={profile.location}
                     onChange={(e) =>
@@ -129,7 +128,7 @@ export default function MyFarm() {
                   </select>
                 </label>
                 <label>
-                  {t("Sowing Date")}
+                  Sowing Date
                   <input
                     type="date"
                     required
@@ -140,7 +139,7 @@ export default function MyFarm() {
                   />
                 </label>
                 <label>
-                  {t("Acreage")}
+                  Acreage
                   <select
                     value={profile.acreage}
                     onChange={(e) =>
@@ -155,39 +154,39 @@ export default function MyFarm() {
                       "10 Acres",
                       "20 Acres",
                     ].map((x) => (
-                      <option key={x} value={x}>{t(x)}</option>
+                      <option key={x}>{x}</option>
                     ))}
                   </select>
                 </label>
-                <button className="button green">{t("Update Farm")}</button>
+                <button className="button green">Update Farm</button>
               </div>
             </form>
             <section className="farm-weather panel">
               <h2>
                 <Sprout />
-                {t("Weather Insights")}{" "}
+                Weather Insights{" "}
                 <small>– {store.farm.location.split(",")[0]}</small>
               </h2>
               <div className="farm-weather-body">
                 <CloudSun size={64} />
                 <div>
                   <strong>24°C</strong>
-                  <span>{t("Partly Cloudy")}</span>
+                  <span>Partly Cloudy</span>
                 </div>
                 <div className="humidity">
                   <span>
                     <Droplet size={18} />
-                    {t("Humidity")} <b>68%</b>
+                    Humidity <b>68%</b>
                   </span>
                   <span>
                     <Wind size={18} />
-                    {t("Wind")} <b>12 km/h</b>
+                    Wind <b>12 km/h</b>
                   </span>
                 </div>
                 <div className="forecast">
-                  {["Today", "Tomorrow", "Fri"].map((day, i) => (
-                    <div key={day}>
-                      {t(day)}
+                  {["Today", "Tomorrow", "Fri"].map((t, i) => (
+                    <div key={t}>
+                      {t}
                       <CloudSun size={32} />
                       <span>{[27, 28, 27][i]}° / 20°</span>
                     </div>
@@ -200,7 +199,7 @@ export default function MyFarm() {
             <section className="growth-tracker panel">
               <h2>
                 <Sprout />
-                {t("Crop Growth Tracker")} – {t(crop)}
+                Crop Growth Tracker – {crop}
               </h2>
               <div className="growth-track">
                 {[
@@ -221,14 +220,14 @@ export default function MyFarm() {
                       }}
                     >
                       <ResilientImage src={asset("growth-" + i)} alt="" />
-                      <b>{t(s)}</b>
+                      <b>{s}</b>
                       <small>
                         {profile.stage === s
-                          ? t("(Current Stage)")
+                          ? "(Current Stage)"
                           : i === 0
-                            ? t("(Completed)")
+                            ? "(Completed)"
                             : i === 2
-                              ? t("(Next)")
+                              ? "(Next)"
                               : ""}
                       </small>
                     </button>
@@ -251,7 +250,7 @@ export default function MyFarm() {
                 />
               </div>
               <p>
-                {t("Crop Progress")}:{" "}
+                Crop Progress:{" "}
                 {profile.stage === "Harvest"
                   ? "100"
                   : profile.stage === "Sowing"
@@ -259,17 +258,17 @@ export default function MyFarm() {
                     : profile.stage === "Vegetative"
                       ? "32"
                       : "60"}
-                % &nbsp; | &nbsp; {t("Stage")}: {t(profile.stage)}{" "}
-                <small>{t("(illustrative growth tracking)")}</small>
+                % &nbsp; | &nbsp; Stage: {profile.stage}{" "}
+                <small>(illustrative growth tracking)</small>
               </p>
             </section>
             <section className="crop-calendar panel">
               <h2>
                 <CalendarDays />
-                {t("Crop Calendar")} <small>– {t("Upcoming Reminders")}</small>
+                Crop Calendar <small>– Upcoming Reminders</small>
               </h2>
               <Link to="/crop-calendar">
-                {t("View Full Calendar")} <ArrowRight size={14} />
+                View Full Calendar <ArrowRight size={14} />
               </Link>
               {[
                 ["In 2 Days", "Apply recommended nitrogen (Urea)"],
@@ -279,19 +278,19 @@ export default function MyFarm() {
                 <div className="reminder-row" key={day}>
                   <CheckCircle size={14} />
                   <span>
-                    <b>{t(day)}</b>
+                    <b>{day}</b>
                     <br />
-                    {t(text)}
+                    {text}
                   </span>
                   <button
-                    aria-label={t("Toggle reminder: ") + t(text)}
+                    aria-label={"Toggle reminder: " + text}
                     className={reminders[i] ? "enabled" : ""}
                     onClick={() => {
                       setReminders(reminders.map((v, n) => (n === i ? !v : v)));
                       store.notify(
                         reminders[i]
-                          ? t("Reminder muted on this device.")
-                          : t("Reminder enabled on this device."),
+                          ? "Reminder muted on this device."
+                          : "Reminder enabled on this device.",
                       );
                     }}
                   >
@@ -301,19 +300,19 @@ export default function MyFarm() {
               ))}
             </section>
             <section className="quick-actions panel">
-              <h2>ϟ {t("Quick Actions")}</h2>
+              <h2>ϟ Quick Actions</h2>
               <div>
                 {[
                   [Search, "Find Crop Solutions", "/crop-solutions"],
                   [CalendarDays, "Crop Calendar", "/crop-calendar"],
                   [Camera, "Crop Doctor", "/crop-doctor"],
                   [Package, "Recommended Kits", "/crop-kits"],
-                ].map(([Icon, label, to]) => {
+                ].map(([Icon, t, to]) => {
                   const I = Icon as typeof Search;
                   return (
-                    <Link to={to as string} key={label as string}>
+                    <Link to={to as string} key={t as string}>
                       <I size={34} />
-                      <b>{t(label as string)}</b>
+                      <b>{t as string}</b>
                     </Link>
                   );
                 })}
@@ -326,22 +325,22 @@ export default function MyFarm() {
                 <Sprout />
                 Crop Doctor <span className="ai-label">AI</span>
               </h2>
-              <p>{t("Identify crop issues from a photo and get expert advice.")}</p>
+              <p>Identify crop issues from a photo and get expert advice.</p>
               <div>
                 <Link to="/crop-doctor" className="upload-tile">
                   <Camera size={30} />
-                  <b>{t("Upload Crop Photo")}</b>
+                  <b>Upload Crop Photo</b>
                   <small>(JPG, PNG up to 10 MB)</small>
-                  <span className="button green small">{t("Upload Photo")}</span>
+                  <span className="button green small">Upload Photo</span>
                 </Link>
                 <ResilientImage
                   src={asset("symptom-leaf-spots")}
-                  alt={t("Leaf spots on a crop")}
+                  alt="Leaf spots on a crop"
                 />
                 <ul>
-                  <li>{t("Photo preview & symptom intake")}</li>
-                  <li>{t("Expert review integration ready")}</li>
-                  <li>{t("Product & care recommendations")}</li>
+                  <li>Photo preview & symptom intake</li>
+                  <li>Expert review integration ready</li>
+                  <li>Product & care recommendations</li>
                 </ul>
               </div>
             </section>
@@ -350,7 +349,7 @@ export default function MyFarm() {
                 <Sprout />
                 Symptom Explorer
               </h2>
-              <p>{t("Select the problem you're seeing in your crop.")}</p>
+              <p>Select the problem you're seeing in your crop.</p>
               <div>
                 {[
                   ["leaf-spots", "Leaf Spots"],
@@ -360,21 +359,22 @@ export default function MyFarm() {
                 ].map(([img, label]) => (
                   <Link to={"/symptoms?issue=" + label} key={label}>
                     <ResilientImage src={asset("symptom-" + img)} alt="" />
-                    {t(label)}
+                    {label}
                   </Link>
                 ))}
               </div>
               <Link to="/symptoms" className="pill-cta">
-                {t("Explore All Symptoms")} <ArrowRight size={15} />
+                Explore All Symptoms <ArrowRight size={15} />
               </Link>
             </section>
             <section className="farm-kits panel">
               <h2>
                 <Package />
-                {t("Smart Crop Kits")} <span>{t("Curated for")} {t(crop.split(" ")[0])}</span>
+                Smart Crop Kits <span>Curated for {crop.split(" ")[0]}</span>
               </h2>
               <p>
-                {t("All-in-one, stage-specific kits for better growth and protection.")}
+                All-in-one, stage-specific kits for better growth and
+                protection.
               </p>
               <div>
                 <ResilientImage src={asset("feature-kits")} alt="Crop kit" />
@@ -384,26 +384,26 @@ export default function MyFarm() {
                     "Pest & disease protection",
                     "High yield support",
                     "Expert recommended",
-                  ].map((feature) => (
-                    <li key={feature}>
+                  ].map((t) => (
+                    <li key={t}>
                       <CheckCircle size={13} />
-                      {t(feature)}
+                      {t}
                     </li>
                   ))}
                 </ul>
               </div>
               <Link to="/crop-kits" className="button orange small">
-                {t("Explore Crop Kits")} <ArrowRight size={15} />
+                Explore Crop Kits <ArrowRight size={15} />
               </Link>
             </section>
           </div>
           <div className="farm-bottom-row">
             <section className="stage-products panel">
               <Heading to="/shop" label="View All Products">
-                {t("Stage-wise Product Recommendations")}
+                Stage-wise Product Recommendations
               </Heading>
               <p>
-                {t("Best products for")} {t(profile.stage)} {t("Stage")} ({t(crop)})
+                Best products for {profile.stage} Stage ({crop})
               </p>
               <div className="product-grid four-cols">
                 {[products[1], products[0], products[10], products[4]].map(
@@ -416,9 +416,9 @@ export default function MyFarm() {
             <section className="learning-widget panel">
               <h2>
                 <BookOpen />
-                {t("Agri Learning")} <small>– {t("Grow Your Knowledge")}</small>
+                Agri Learning <small>– Grow Your Knowledge</small>
               </h2>
-              <p>{t("Short videos, guides & expert tips for your crop.")}</p>
+              <p>Short videos, guides & expert tips for your crop.</p>
               <div>
                 <Link className="learning-image" to="/learning">
                   <ResilientImage
@@ -432,11 +432,11 @@ export default function MyFarm() {
                     ["Common Pests & Control", "07:48"],
                     ["Water Management Tips", "05:36"],
                     ["Higher Yield Practices", "09:10"],
-                  ].map(([lessonTitle, time]) => (
-                    <li key={lessonTitle}>
-                      <Link to={"/learning?lesson=" + encodeURIComponent(lessonTitle)}>
+                  ].map(([t, time]) => (
+                    <li key={t}>
+                      <Link to={"/learning?lesson=" + encodeURIComponent(t)}>
                         <PlayCircle size={16} />
-                        {t(lessonTitle)}
+                        {t}
                         <small>{time}</small>
                       </Link>
                     </li>
@@ -444,25 +444,22 @@ export default function MyFarm() {
                 </ul>
               </div>
               <Link to="/learning">
-                {t("View All Videos & Guides")} <ArrowRight size={14} />
+                View All Videos & Guides <ArrowRight size={14} />
               </Link>
             </section>
             <section className="language-widget panel">
               <h2>
                 <Headphones />
-                {t("Speak Your Language")}
+                Speak Your Language
               </h2>
               <div>
-                {[
-                  ["en", "English"],
-                  ["hi", "हिंदी"],
-                ].map(([code, label]) => (
+                {["English", "ಕನ್ನಡ", "తెలుగు", "हिंदी", "தமிழ்"].map((l) => (
                   <button
-                    className={language === code ? "active" : ""}
-                    key={code}
-                    onClick={() => setLanguage(code as "en" | "hi")}
+                    className={language === l ? "active" : ""}
+                    key={l}
+                    onClick={() => setLanguage(l)}
                   >
-                    {label}
+                    {l}
                   </button>
                 ))}
               </div>
@@ -471,19 +468,21 @@ export default function MyFarm() {
                 Voice Search
               </Link>
               <p>
-                {t("Search products, crops or solutions by voice")}
+                {language === "English"
+                  ? "Search products, crops or solutions by voice"
+                  : "Voice language preference: " + language}
               </p>
             </section>
           </div>
         </main>
         <div className="feature-plan">
-          <b>ⓘ {t("Content & Feature Plan")}</b>
+          <b>ⓘ Content & Feature Plan</b>
           <span>
-            {t("Backend integration and agronomy validation required before go-live:")}
+            Backend integration and agronomy validation required before go-live:
           </span>
-          <span>✓ {t("Crop Doctor (AI + Expert Review)")}</span>
-          <span>✓ {t("Stage-wise Recommendations")}</span>
-          <span>✓ {t("Crop Calendar (Dynamic)")}</span>
+          <span>✓ Crop Doctor (AI + Expert Review)</span>
+          <span>✓ Stage-wise Recommendations</span>
+          <span>✓ Crop Calendar (Dynamic)</span>
         </div>
       </div>
     </div>

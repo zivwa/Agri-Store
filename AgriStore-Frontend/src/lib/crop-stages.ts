@@ -1,7 +1,15 @@
 import type { CropStage } from "../commerce/types/catalog";
-import { asset } from "../data/catalogue";
+import { asset, stages } from "../data/catalogue";
 import { cropTimelines } from "../data/crop-timelines";
 import { cropKey } from "./placement";
+
+export const defaultStages = stages.map((name) => ({
+  id: name,
+  name,
+  catalogueStage: name,
+  image: "crop-guide-" + name.toLowerCase(),
+  endDay: undefined,
+}));
 
 export function referenceTimeline(crop: string) {
   const key = Object.keys(cropTimelines).find(

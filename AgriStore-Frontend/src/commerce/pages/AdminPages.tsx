@@ -74,7 +74,7 @@ export function AdminOverview({ reports = false }: { reports?: boolean }) {
                         <Link to="/admin/products">{p.name}</Link>
                       </td>
                       <td>{p.sku}</td>
-                      <td>{p.availableStock ?? "Not tracked"}</td>
+                      <td>{p.availableStock}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -96,6 +96,7 @@ export function AdminOverview({ reports = false }: { reports?: boolean }) {
 }
 export function AdminProducts() {
   const resource = useResource<Product[]>("/admin/products"),
+    categories = useResource<Category[]>("/admin/categories"),
     crops = useResource<Crop[]>("/admin/crops"),
     pests = useResource<Pest[]>("/admin/pests");
   const [editing, setEditing] = useState<Product | "new" | null>(null),
@@ -139,12 +140,14 @@ export function AdminProducts() {
       </div>
       <Feedback error={error} message={message} />
       <Pending {...resource} retry={resource.reload} />
+      <Pending {...categories} retry={categories.reload} />
       {editing && (
         <ProductEditor
           key={editing === "new" ? "new" : editing.id}
           initial={editing === "new" ? blankProduct("store") : editing}
           crops={crops.data ?? []}
           pests={pests.data ?? []}
+          categories={categories.data ?? []}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);
@@ -174,7 +177,7 @@ export function AdminProducts() {
                     <small>{p.sku}</small>
                   </td>
                   <td>{money(p.pricePaise)}</td>
-                  <td>{p.availableStock ?? "Not tracked"}</td>
+                  <td>{p.availableStock}</td>
                   <td>{p.active ? "Active" : "Archived"}</td>
                   <td>
                     <div className="button-row">

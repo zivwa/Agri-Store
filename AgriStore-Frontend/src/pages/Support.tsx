@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Truck,
+  RefreshCw,
   MapPin,
   FileText,
   MessagesSquare,
@@ -24,7 +25,6 @@ import {
 } from "lucide-react";
 import { TrustStrip } from "../components/ui";
 import { useStore } from "../context/Store";
-import { useLanguage } from "../context/Language";
 const topics = [
   [
     "Track Your Order",
@@ -66,11 +66,11 @@ const faqs = [
   ],
 ];
 export default function Support() {
-  const { language, setLanguage, t } = useLanguage();
   const [params] = useSearchParams(),
     store = useStore();
   const [topic, setTopic] = useState(params.get("topic") || ""),
     [query, setQuery] = useState(""),
+    [language, setLanguage] = useState("English"),
     [sent, setSent] = useState(""),
     [sending, setSending] = useState(false);
   return (
@@ -79,9 +79,9 @@ export default function Support() {
         <div className="support-hero">
           <ResilientImage src="/assets/support-header.webp" alt="" />
           <div className="support-hero-copy">
-            <h1>{t("Help & Support")}</h1>
+            <h1>Help &amp; Support</h1>
             <p>
-              {t("Find answers about orders, delivery, returns, and product use.")}
+              Find answers about orders, delivery, returns, and product use.
             </p>
           </div>
         </div>
@@ -94,21 +94,21 @@ export default function Support() {
         >
           <Search size={21} />
           <input
-            aria-label={t("Search help")}
-            placeholder={t("Search for help (e.g., track order, return, product usage, payment...)")}
+            aria-label="Search help"
+            placeholder="Search for help (e.g., track order, return, product usage, payment...)"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           <button className="button green">
-            {t("Search")} <Search size={16} />
+            Search <Search size={16} />
           </button>
         </form>
         <div className="popular-topics">
-          <b>{t("Popular:")}</b>
+          <b>Popular:</b>
           {["Track Order", "Product Usage", "Delivery", "Contact Support"].map(
-            (topicName) => (
-              <button key={topicName} onClick={() => setTopic(topicName)}>
-                {t(topicName)}
+            (t) => (
+              <button key={t} onClick={() => setTopic(t)}>
+                {t}
               </button>
             ),
           )}
@@ -124,8 +124,8 @@ export default function Support() {
             >
               <Icon size={46} />
               <span>
-                <h2>{t(name)}</h2>
-                <p>{t(description)}</p>
+                <h2>{name}</h2>
+                <p>{description}</p>
               </span>
               <ArrowRight size={20} />
             </button>
@@ -139,12 +139,12 @@ export default function Support() {
                 setTopic("");
               }}
             >
-              {t("Close")} ✕
+              Close ✕
             </button>
             <h2>{topic}</h2>
             {/Track/.test(topic) ? (
               <Link className="button green" to="/my-orders">
-                {t("View and track your orders")}
+                View and track your orders
               </Link>
             ) : (
               <div className="faq-list">
@@ -156,8 +156,8 @@ export default function Support() {
                   )
                   .map(([q, a]) => (
                     <details key={q}>
-                      <summary>{t(q)}</summary>
-                      <p>{t(a)}</p>
+                      <summary>{q}</summary>
+                      <p>{a}</p>
                     </details>
                   ))}
                 {query &&
@@ -165,7 +165,8 @@ export default function Support() {
                     (q + " " + a).toLowerCase().includes(query.toLowerCase()),
                   ) && (
                     <p>
-                      {t("No matching answer. Try “delivery”, “returns”, “track” or contact our team below.")}
+                      No matching answer. Try “delivery”, “returns”, “track” or
+                      contact our team below.
                     </p>
                   )}
               </div>
@@ -176,24 +177,21 @@ export default function Support() {
           <section className="language-support panel">
             <h2>
               <Languages />
-              {t("Multilingual Support")}
+              Multilingual Support
             </h2>
-            <p>{t("Get help in your preferred language.")}</p>
+            <p>Get help in your preferred language.</p>
             <div className="language-buttons">
-              {[
-                ["en", "English"],
-                ["hi", "हिंदी"],
-              ].map(([code, label]) => (
+              {["English", "हिंदी"].map((option) => (
                 <button
-                  className={language === code ? "active" : ""}
-                  key={code}
+                  className={language === option ? "active" : ""}
+                  key={option}
                   type="button"
-                  lang={code}
-                  aria-pressed={language === code}
-                  onClick={() => setLanguage(code as "en" | "hi")}
+                  lang={option === "English" ? "en" : "hi"}
+                  aria-pressed={language === option}
+                  onClick={() => setLanguage(option)}
                 >
-                  {label}
-                  {language === code && <ArrowRight size={14} />}
+                  {option}
+                  {language === option && <ArrowRight size={14} />}
                 </button>
               ))}
             </div>
@@ -201,15 +199,16 @@ export default function Support() {
           <section className="faq-category-section">
             <h2>
               <MessagesSquare />
-              {t("FAQ Categories")}{" "}
+              FAQ Categories{" "}
               <button onClick={() => setTopic("FAQs")}>
-                {t("View All FAQs")} <ArrowRight size={13} />
+                View All FAQs <ArrowRight size={13} />
               </button>
             </h2>
             <div>
               {[
                 [ShoppingCart, "Orders & Payments"],
                 [Package, "Delivery & Shipping"],
+                [RefreshCw, "Returns & Refunds"],
                 [Sprout, "Products & Usage"],
                 [UserRound, "Account & Profile"],
                 [ShieldCheck, "Safety & Compliance"],
@@ -224,7 +223,7 @@ export default function Support() {
                     }}
                   >
                     <I size={36} />
-                    <b>{t(title as string)}</b>
+                    <b>{title as string}</b>
                   </button>
                 );
               })}
@@ -233,18 +232,18 @@ export default function Support() {
           <section className="help-steps">
             <h2>
               <Sprout />
-              {t("Step-by-Step Help Center")}
+              Step-by-Step Help Center
             </h2>
             {[
               ["Browse the topic or search your question", Search],
               ["Follow simple, visual step-by-step guides", FileText],
               ["Still need help? Contact our support team", Headphones],
-            ].map(([step, Icon], i) => {
+            ].map(([t, Icon], i) => {
               const I = Icon as typeof Search;
               return (
                 <div key={i}>
                   <b>{i + 1}</b>
-                  <span>{t(step as string)}</span>
+                  <span>{t as string}</span>
                   <I size={35} />
                 </div>
               );
@@ -253,28 +252,28 @@ export default function Support() {
           <section className="expert-support">
             <h2>
               <UserRound />
-              {t("Get Expert Support")}
+              Get Expert Support
             </h2>
             {[
               [
                 "WhatsApp Support",
                 "Chat instantly for order, product or general help",
                 "Chat Now",
-                "https://wa.me/918074790269",
+                "https://wa.me/918951841657",
                 MessagesSquare,
               ],
               [
                 "Contact an Agronomist",
                 "Get crop-specific guidance from our agri experts",
                 "Consult Now",
-                "https://wa.me/918074790269?text=I%20need%20crop%20guidance",
+                "https://wa.me/918951841657?text=I%20need%20crop%20guidance",
                 Sprout,
               ],
               [
                 "Call Us",
-                "+91 8074790269 · Ask for support hours",
+                "+91 8951841657 · Ask for support hours",
                 "Call Now",
-                "tel:+918074790269",
+                "tel:+918951841657",
                 Phone,
               ],
               [
@@ -290,8 +289,8 @@ export default function Support() {
                 <div key={title as string}>
                   <I size={33} />
                   <span>
-                    <b>{t(title as string)}</b>
-                    <small>{t(desc as string)}</small>
+                    <b>{title as string}</b>
+                    <small>{desc as string}</small>
                   </span>
                   <a
                     href={href as string}
@@ -302,7 +301,7 @@ export default function Support() {
                     }
                     rel="noreferrer"
                   >
-                    {t(cta as string)}
+                    {cta as string}
                     <ArrowRight size={12} />
                   </a>
                 </div>
@@ -312,16 +311,16 @@ export default function Support() {
           <section className="contact-panel" id="support-form">
             <h2>
               <Mail />
-              {t("Contact Us")}
+              Contact Us
             </h2>
-            <p>{t("Share your query and our team will get back to you.")}</p>
+            <p>Share your query and our team will get back to you.</p>
             {sent ? (
               <div className="form-success" role="status">
                 <CheckCircle size={36} />
-                <h3>{t("Request sent")}</h3>
+                <h3>Request sent</h3>
                 <p>Reference: {sent}</p>
                 <button className="button green" onClick={() => setSent("")}>
-                  {t("Create Another Request")}
+                  Create Another Request
                 </button>
               </div>
             ) : (
@@ -340,7 +339,7 @@ export default function Support() {
                     setSent(response.data.id);
                   } catch {
                     store.notify(
-                      t("Unable to send your request. Please try again or contact support by phone."),
+                      "Unable to send your request. Please try again or contact support by phone.",
                     );
                   } finally {
                     setSending(false);
@@ -349,34 +348,34 @@ export default function Support() {
               >
                 <div>
                   <input
-                    aria-label={t("Your name")}
+                    aria-label="Your name"
                     name="name"
                     required
-                    placeholder={t("Your Name *")}
+                    placeholder="Your Name *"
                   />
                   <input
-                    aria-label={t("Mobile number")}
+                    aria-label="Mobile number"
                     name="phone"
                     required
                     pattern="[0-9]{10}"
-                    title={t("Enter a 10-digit mobile number")}
-                    placeholder={t("Mobile Number *")}
+                    title="Enter a 10-digit mobile number"
+                    placeholder="Mobile Number *"
                   />
                 </div>
                 <input
-                  aria-label={t("Email address")}
+                  aria-label="Email address"
                   name="email"
                   type="email"
-                  placeholder={t("Email Address")}
+                  placeholder="Email Address"
                 />
                 <select
-                  aria-label={t("Query category")}
+                  aria-label="Query category"
                   name="category"
                   required
                   defaultValue=""
                 >
                   <option value="" disabled>
-                    {t("Query Category *")}
+                    Query Category *
                   </option>
                   {[
                     "Order & Payment",
@@ -386,23 +385,22 @@ export default function Support() {
                     "Product Usage",
                     "Other",
                   ].map((c) => (
-                    <option key={c} value={c}>
-                      {t(c)}
-                    </option>
+                    <option key={c}>{c}</option>
                   ))}
                 </select>
                 <textarea
-                  aria-label={t("Your message")}
+                  aria-label="Your message"
                   name="message"
                   required
-                  placeholder={t("Your Message *")}
+                  placeholder="Your Message *"
                 />
                 <button className="button green" disabled={sending}>
                   <Send size={16} />
-                  {t("Submit Request")}
+                  Submit Request
                 </button>
                 <small>
-                  <LockKeyhole size={11} /> {t("Your information is saved locally in this frontend preview.")}
+                  <LockKeyhole size={11} /> Your information is saved locally in
+                  this frontend preview.
                 </small>
               </form>
             )}
@@ -413,12 +411,12 @@ export default function Support() {
       <div className="support-bottom">
         <ResilientImage
           src="/assets/support-bottom.webp"
-          alt={t("We’re here to help your farm grow. From choosing the right product to using it effectively.")}
+          alt="We’re here to help your farm grow. From choosing the right product to using it effectively."
         />
         <a
           className="support-bottom-hotspot"
           href="#support-form"
-          aria-label={t("Get Support Now")}
+          aria-label="Get Support Now"
         />
       </div>
     </>

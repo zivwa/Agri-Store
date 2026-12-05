@@ -6,28 +6,20 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  categories as fallbackCategories,
-  products as storefrontProducts,
-} from "../data/catalogue";
+import { products as storefrontProducts } from "../data/catalogue";
 import type { Product } from "../types";
+import { farmingInputs } from "../data/farming-inputs";
 import { api, resolveMediaUrl } from "../commerce/services/api";
+import { storefrontCategory } from "../lib/placement";
 import type {
   Crop,
   Pest,
   Product as ApiProduct,
 } from "../commerce/types/catalog";
 
-type Category = { id: string; name: string; slug: string; sortOrder: number };
+type Category = { id: string; name: string };
 const Catalogue = createContext({
   products: storefrontProducts,
-  categories: fallbackCategories.map((name, sortOrder) => ({
-    id: name,
-    name,
-    slug: name,
-    sortOrder,
-  })),
-  categoriesReady: false,
   byId: new Map<string, ApiProduct>(),
   crops: [] as Crop[],
   pests: [] as Pest[],
@@ -38,13 +30,6 @@ const Catalogue = createContext({
 export function CatalogueProvider({ children }: { children: ReactNode }) {
   const [catalogue, setCatalogue] = useState(() => ({
     products: storefrontProducts,
-    categories: fallbackCategories.map((name, sortOrder) => ({
-      id: name,
-      name,
-      slug: name,
-      sortOrder,
-    })),
-    categoriesReady: false,
     byId: new Map<string, ApiProduct>(),
     crops: [] as Crop[],
     pests: [] as Pest[],
@@ -74,8 +59,6 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       if (!controller.signal.aborted)
         setCatalogue((previous) => ({
           ...previous,
-          categories,
-          categoriesReady: true,
           crops,
           pests,
           careReady: cropRecords !== null && pestRecords !== null,
@@ -100,14 +83,6 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
         const images = (row.imageUrls ?? [])
           .map(resolveMediaUrl)
           .filter(Boolean);
-        const category =
-          row.mainSection === "pest"
-            ? "Pest Management"
-            : row.mainSection === "kits"
-              ? "Crop Kits"
-              : row.mainSection === "nutrients"
-                ? "Crop Nutrition"
-                : (names.get(row.categoryIds[0]) ?? "");
         const variants = row.variants ?? [];
         const packOptions = variants.map((variant) => ({
           pack: variant.packSize,
@@ -123,8 +98,10 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
           name: row.name,
           subtitle: row.description ?? "",
           brand: row.brand ?? "",
-          category,
-          categories: row.categoryIds.map((id) => names.get(id) ?? id),
+          category: storefrontCategory(row, names),
+          farmingInput: row.mainSection === "organic"
+            ? farmingInputs.find(({ id }) => id === row.subCategory?.replace("fertilizer", "fertiliser"))?.id
+            : original?.farmingInput,
           crop: (row.cropTags ?? []).map((tag) => cropNames.get(tag) ?? tag),
           price,
           mrp: first?.mrp ?? price,
@@ -133,9 +110,9 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
           stock: row.availableStock,
           image: images[0] ?? "",
           images,
-          rating: original?.rating ?? 0,
-          reviews: original?.reviews ?? 0,
-          badge: original?.badge ?? "",
+          rating: 0,
+          reviews: 0,
+          badge: "",
           organic:
             row.classification === "Organic" || row.classification === "Bio",
         });
@@ -151,8 +128,6 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
       if (!controller.signal.aborted)
         setCatalogue({
           products,
-          categories,
-          categoriesReady: true,
           byId,
           crops,
           pests,
@@ -160,14 +135,23 @@ export function CatalogueProvider({ children }: { children: ReactNode }) {
           careReady: cropRecords !== null && pestRecords !== null,
         });
     }
-    const refresh = () => void load().catch(() => {});
+    let refreshing = false;
+    const refresh = () => {
+      if (refreshing || controller.signal.aborted) return;
+      refreshing = true;
+      void load().catch(() => {}).finally(() => {
+        refreshing = false;
+      });
+    };
     refresh();
     window.addEventListener("focus", refresh);
-    window.addEventListener("agristore:catalogue-updated", refresh);
+    const interval = window.setInterval(() => {
+      if (!isAdmin && document.visibilityState === "visible") refresh();
+    }, 30_000);
     return () => {
       controller.abort();
       window.removeEventListener("focus", refresh);
-      window.removeEventListener("agristore:catalogue-updated", refresh);
+      window.clearInterval(interval);
     };
   }, [isAdmin]);
   return <Catalogue.Provider value={catalogue}>{children}</Catalogue.Provider>;

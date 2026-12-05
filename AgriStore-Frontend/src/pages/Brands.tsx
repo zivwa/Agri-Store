@@ -43,7 +43,7 @@ export function Brands() {
     <main className="standard-page">
       <Heading>{t(title)}</Heading>
       {!seeds && !pesticides && (
-        <p>{t("Explore the brands shown in the reference catalogue.")}</p>
+        <p>Explore the brands shown in the reference catalogue.</p>
       )}
       <div className="brand-directory">
         {brands.map((b) => (

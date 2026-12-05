@@ -7,7 +7,6 @@ import {
   usesCrop,
   type Placement,
 } from "../lib/placement";
-import { useLanguage } from "../context/Language";
 
 type Props = {
   value: Placement;
@@ -26,7 +25,6 @@ export function PlacementFields({
   filter,
   fixedSection,
 }: Props) {
-  const { t } = useLanguage();
   const types = typesFor(value.section);
   const filteredPests = pestsFor(value.crop, pests);
   const typeLabel =
@@ -39,7 +37,7 @@ export function PlacementFields({
     <div className="placement-fields">
       {!fixedSection && (
         <label>
-          {t("Section")}
+          Section
           <select
             value={value.section}
             onChange={(event) =>
@@ -51,10 +49,10 @@ export function PlacementFields({
               })
             }
           >
-            {filter && <option value="">{t("All sections")}</option>}
+            {filter && <option value="">All sections</option>}
             {Object.entries(sections).map(([id, { title }]) => (
               <option key={id} value={id}>
-                {t(title)}
+                {title}
               </option>
             ))}
           </select>
@@ -62,7 +60,7 @@ export function PlacementFields({
       )}
       {types.length > 0 && (
         <label>
-          {t(typeLabel)}
+          {typeLabel}
           <select
             required={!filter}
             value={value.type}
@@ -70,12 +68,10 @@ export function PlacementFields({
               onChange({ ...value, type: event.target.value })
             }
           >
-            <option value="">
-              {t(filter ? "All types" : "Choose a type")}
-            </option>
+            <option value="">{filter ? "All types" : "Choose a type"}</option>
             {types.map((type) => (
               <option key={type.id} value={type.id}>
-                {t(type.name)}
+                {type.name}
               </option>
             ))}
           </select>
@@ -83,7 +79,7 @@ export function PlacementFields({
       )}
       {usesCrop(value.section) && (
         <label>
-          {t("Crop")}
+          Crop
           <select
             required={!filter}
             value={value.crop}
@@ -91,12 +87,10 @@ export function PlacementFields({
               onChange({ ...value, crop: event.target.value, pest: "" })
             }
           >
-            <option value="">
-              {t(filter ? "All crops" : "Choose a crop")}
-            </option>
+            <option value="">{filter ? "All crops" : "Choose a crop"}</option>
             {cropOptions(crops, value.crop).map((crop) => (
               <option key={crop.id} value={crop.slug}>
-                {t(crop.slug === "rice" ? "Paddy / Rice" : crop.name)}
+                {crop.slug === "rice" ? "Paddy / Rice" : crop.name}
               </option>
             ))}
           </select>
@@ -104,7 +98,7 @@ export function PlacementFields({
       )}
       {value.section === "pest" && (
         <label>
-          {t("Pest or disease")}
+          Pest or disease
           <select
             disabled={!value.crop}
             required={!filter}
@@ -115,14 +109,14 @@ export function PlacementFields({
           >
             <option value="">
               {!value.crop
-                ? t("Choose a crop first")
+                ? "Choose a crop first"
                 : filter
-                  ? t("All pests and diseases for this crop")
-                  : t("Choose a pest or disease")}
+                  ? "All pests and diseases for this crop"
+                  : "Choose a pest or disease"}
             </option>
             {filteredPests.map((pest) => (
               <option key={pest.id} value={pest.slug}>
-                {t(pest.name)}
+                {pest.name}
               </option>
             ))}
           </select>

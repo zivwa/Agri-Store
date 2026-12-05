@@ -19,54 +19,47 @@
   align-items: start;
 }
 .product-gallery {
-  position: relative;
-  display: block;
+  display: flex;
+  gap: 14px;
   min-width: 0;
-}
-.product-image-row {
-  position: relative;
   padding-top: 7px;
 }
-.main-product-image {
-  position: relative;
+.thumbnails {
+  width: 70px;
+  flex-shrink: 0;
   display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.thumbnails button {
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  padding: 1px;
+  height: 61px;
   width: 100%;
-  border-radius: 17px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  align-self: start;
 }
-.product-image-slide {
-  display: grid;
-  place-items: center;
-  flex: 0 0 100%;
-  aspect-ratio: 330/380;
-  scroll-snap-align: start;
+.thumbnails button.active {
+  outline: 2px solid var(--accent-yellow);
+  outline-offset: 1px;
 }
-.product-image-slide img {
+.thumbnails img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.product-image-indicators {
-  display: flex;
-  justify-content: center;
-  gap: 7px;
-  padding: 9px 0;
+.main-product-image {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-radius: 17px;
+  overflow: hidden;
+  align-self: start;
 }
-.product-image-indicators button {
-  width: 7px;
-  height: 7px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--border);
-}
-.product-image-indicators button.active {
-  background: var(--primary-dark);
+.main-product-image > img {
+  width: 100%;
+  aspect-ratio: 330/380;
+  object-fit: cover;
 }
 .zoom-button {
   position: absolute;
@@ -81,7 +74,7 @@
 }
 .watch-video {
   position: absolute;
-  bottom: 39px;
+  bottom: 12px;
   left: 15px;
   background: color-mix(in srgb, var(--primary-dark) 74%, transparent);
   color: var(--text-on-dark);
@@ -118,7 +111,6 @@
 }
 .product-tagline {
   font-size: 13px;
-  font-weight: 900;
   color: var(--muted);
   margin: 5px 0 9px;
 }
@@ -138,6 +130,21 @@
   display: inline-flex;
   gap: 5px;
   align-items: center;
+}
+.product-review-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  margin: 6px 0 10px;
+  flex-wrap: wrap;
+}
+.product-review-line a {
+  padding: 0;
+  font-size: 12px;
+}
+.product-review-line .stars > span {
+  font-size: 18px;
 }
 .benefit-chips {
   display: flex;
@@ -259,12 +266,35 @@
 .buy-controls > .button svg {
   width: 24px;
 }
-.delivery-benefits-image {
+.delivery-benefits {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
+.delivery-benefits > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-right: 1px solid var(--border);
+  padding-right: 8px;
+  font-size: 10px;
+}
+.delivery-benefits > span:last-child {
+  border: 0;
+  padding: 0;
+}
+.delivery-benefits svg {
+  color: var(--agri-ink);
+  width: 27px;
+  height: 27px;
+}
+.delivery-benefits small {
   display: block;
-  width: 100%;
-  max-width: 450px;
-  height: auto;
-  margin: 16px auto 0;
+  font-size: 9px;
+  line-height: 1.15;
+  margin-top: 2px;
 }
 .passport-panel {
   background: var(--background-cream);
@@ -355,9 +385,6 @@
 .product-lower {
   margin-top: 15px;
 }
-.product-card .rating-row {
-  display: none;
-}
 .detail-tabs {
   display: flex;
   border-bottom: 1px solid var(--border);
@@ -385,41 +412,6 @@
   color: var(--text-on-dark);
   border-color: var(--border-strong);
   font-weight: 700;
-}
-.product-faq-strip {
-  min-width: 0;
-  margin: 12px 0 0;
-}
-.product-faq-questions {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 8px 2px 12px;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-}
-.product-faq-questions button {
-  flex: 0 0 auto;
-  border: 0;
-  border-radius: 999px;
-  padding: 9px 15px;
-  background: var(--agri-tint);
-  color: var(--primary-dark);
-  font-size: 13px;
-  white-space: nowrap;
-}
-.product-faq-questions button[aria-expanded="true"] {
-  background: var(--primary-dark);
-  color: var(--text-on-dark);
-}
-.product-faq-answer {
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--background-cream);
-  font-size: 13px;
-  line-height: 1.45;
 }
 .overview-grid {
   display: grid;
@@ -470,6 +462,81 @@
 .how-it-works p {
   font-size: 10px;
   line-height: 1.25;
+}
+.reviews-block {
+  display: flex;
+  gap: 9px;
+  margin-top: 12px;
+}
+.review-summary {
+  width: 29%;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+.review-summary h3 {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.review-summary > strong {
+  font-size: 30px;
+  color: var(--primary-dark);
+  margin: 4px 0;
+}
+.review-summary > strong small {
+  font-size: 13px;
+  color: var(--text-primary);
+  margin-left: 4px;
+}
+.review-summary > small {
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.review-card {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 10px;
+  flex: 1;
+  min-width: 0;
+  box-shadow: 0 3px 2px color-mix(in srgb, var(--primary-dark) 4%, transparent);
+}
+.review-card > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.review-card b {
+  font-size: 10px;
+}
+.review-card b > small {
+  display: block;
+  color: var(--accent-yellow);
+  font-size: 11px;
+}
+.review-card .verified {
+  font-size: 7px;
+  margin-left: auto;
+  white-space: normal;
+}
+.review-card p {
+  font-size: 11px;
+  line-height: 1.3;
+  margin-top: 9px;
 }
 .kit-row {
   display: grid;
@@ -566,33 +633,19 @@
 }
 @media (max-width: 600px) {
   .shopping-benefits-banner {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: 10px 0;
-    padding: 8px 4px;
-    border-radius: 10px;
+    grid-template-columns: 1fr;
   }
   .shopping-benefits-banner li {
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-    min-width: 0;
-    padding: 6px 4px;
-    text-align: center;
+    justify-content: flex-start;
+    padding: 8px;
   }
   .shopping-benefits-banner li + li {
-    border-inline-start: 1px solid #6d9989;
+    border-inline-start: 0;
+    border-top: 1px solid #6d9989;
   }
-  .shopping-benefits-banner img {
-    width: 38px;
-    border-radius: 10px;
-  }
-  .shopping-benefits-banner strong {
-    font-size: 11px;
-    line-height: 1.2;
-  }
-  .shopping-benefits-banner span {
-    display: none;
-  }
+}
+.more-products .reviews-block + .more-products-group {
+  margin-top: 16px;
 }
 .more-products .section-heading {
   margin: 0 0 12px;
@@ -763,7 +816,7 @@
   font-size: 12px;
   margin-top: 12px;
 }
-.isabion-page .product-image-slide {
+.isabion-page .main-product-image > img {
   aspect-ratio: 397/316;
 }
 .isabion-page .product-top {
@@ -793,7 +846,6 @@
 .product-copy,
 .passport-note p {
   white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 
 .product-dosage-table {

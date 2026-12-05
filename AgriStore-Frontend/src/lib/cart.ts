@@ -10,20 +10,17 @@ export function addToCart(
 ): CartItem[] {
   const count = Math.max(1, Math.floor(quantity));
   const existing = cart.find((x) => x.id === product.id && x.pack === pack);
-  const nextQuantity = (existing?.quantity ?? 0) + count;
-  const cappedQuantity =
-    product.stock == null ? nextQuantity : Math.min(nextQuantity, product.stock);
   return existing
     ? cart.map((x) =>
         x === existing
-          ? { ...x, quantity: cappedQuantity }
+          ? { ...x, quantity: Math.min(x.quantity + count, product.stock) }
           : x,
       )
     : [
         ...cart,
         {
           id: product.id,
-          quantity: cappedQuantity,
+          quantity: Math.min(count, product.stock),
           pack,
           price,
         },

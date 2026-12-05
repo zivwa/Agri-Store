@@ -17,39 +17,16 @@ import {
   Languages,
   X,
 } from "lucide-react";
-import { asset, categories as fallbackCategories } from "../data/catalogue";
-import { useCatalogue } from "../context/Catalogue";
+import { asset, categories } from "../data/catalogue";
 import { useStore } from "../context/Store";
 import { useLanguage } from "../context/Language";
 import { DeliveryWeather } from "./DeliveryWeather";
-
-const categoryImages: Record<string, string> = {
-  seeds: "/assets/category-seeds.jpeg",
-  insecticides: "/assets/category-insecticides.jpeg",
-  fungicides: "/assets/category-fungicides.jpeg",
-  herbicides: "/assets/category-herbicides.jpeg",
-  "growth-promoters": "/assets/category-growth-promoters.jpeg",
-  nutrients: "/assets/category-nutrients.jpeg",
-  npk: "/assets/category-npk.jpeg",
-  "crop-kits": asset("feature-kits"),
-};
 
 export default function Header() {
   const { language, setLanguage, t } = useLanguage();
   const store = useStore(),
     navigate = useNavigate(),
     location = useLocation();
-  const { categories: catalogueCategories, categoriesReady } = useCatalogue();
-  const hasCatalogueCategories =
-    categoriesReady && catalogueCategories.length > 0;
-  const categories = catalogueCategories.length
-    ? catalogueCategories
-    : fallbackCategories.map((name) => ({ id: name, name, slug: name }));
-  const categoryHref = (category: { id: string; name: string }) =>
-    "/shop?" +
-    (hasCatalogueCategories
-      ? "categoryId=" + encodeURIComponent(category.id)
-      : "category=" + encodeURIComponent(category.name));
   const [search, setSearch] = useState(""),
     [menu, setMenu] = useState(false),
     [mobile, setMobile] = useState(false);
@@ -131,7 +108,7 @@ export default function Header() {
         <Link to="/support">
           <Sprout size={16} /> {t("Need Crop Advice?")}{" "}
           <b>{t("Talk to Our Agri Expert")}</b>{" "}
-          <span className="phone">8074790269</span>
+          <span className="phone">8951841657</span>
         </Link>
       </div>
       <header
@@ -141,7 +118,7 @@ export default function Header() {
           <Link to="/" className="brand">
             <ResilientImage
               src={asset("agristore-header-logo")}
-              alt={t("AgriStore — Better Crops, Healthier Tomorrow.")}
+              alt="AgriStore — Better Crops, Healthier Tomorrow."
               width={636}
               height={150}
             />
@@ -160,16 +137,21 @@ export default function Header() {
               </button>
               {menu && (
                 <div className="category-dropdown">
-                  {categories.map((category) => (
-                    <Link
-                      key={category.id}
-                      to={categoryHref(category)}
-                      onClick={closeMenus}
-                    >
-                      <Sprout size={16} />
-                      {t(category.name)}
-                    </Link>
-                  ))}
+                  {categories
+                    .filter((c) => c !== "Irrigation" && c !== "Farm Tools")
+                    .map((c) => (
+                      <Link
+                        key={c}
+                        to={"/shop?category=" + encodeURIComponent(c)}
+                        onClick={closeMenus}
+                      >
+                        <Sprout size={16} />
+                        {t(c)}
+                      </Link>
+                    ))}
+                  <Link to="/my-farm" onClick={closeMenus}>
+                    {t("My Farm Dashboard")}
+                  </Link>
                   <Link to="/support" onClick={closeMenus}>
                     {t("Help & Support")}
                   </Link>
@@ -213,7 +195,7 @@ export default function Header() {
           </div>
           <button
             className="mobile-toggle"
-            aria-label={t("Toggle navigation")}
+            aria-label="Toggle navigation"
             onClick={() => {
               setMenu(false);
               setMobile(!mobile);
@@ -226,7 +208,7 @@ export default function Header() {
           <form className="search" onSubmit={submit}>
             <Search />
             <input
-              aria-label={t("Search products")}
+              aria-label="Search products"
               placeholder={t(
                 "Search for seeds, fertilizers, pesticides, crop kits, brands, solutions...",
               )}
@@ -238,19 +220,58 @@ export default function Header() {
         </div>
         {!["/support", "/my-farm"].includes(location.pathname) && (
           <div className="category-strip">
-            {categories.map((category) => (
-              <Link to={categoryHref(category)} key={category.id}>
+            {[
+              "Seeds",
+              "Insecticides",
+              "Fungicides",
+              "Herbicides",
+              "Growth Promoters",
+              "Nutrients",
+              "NPK & Micronutrients",
+              "Crop Kits",
+            ].map((c, i) => (
+              <Link
+                to={
+                  c === "Crop Kits"
+                    ? "/crop-solutions"
+                    : "/shop?category=" +
+                      encodeURIComponent(
+                        [
+                          "Seeds",
+                          "Insecticides",
+                          "Fungicides",
+                          "Herbicides",
+                          "Growth Promoters",
+                          "Nutrients",
+                          "N.P.K",
+                        ][i],
+                      )
+                }
+                key={c}
+              >
                 <span className="category-icon">
-                  {categoryImages[category.id] ? (
-                    <ResilientImage
-                      src={categoryImages[category.id]}
-                      alt=""
-                    />
-                  ) : (
-                    <Sprout size={18} aria-hidden="true" />
-                  )}
+                  <ResilientImage
+                    src={asset(
+                      i === 0
+                        ? "crop-groundnut"
+                        : i === 1
+                          ? "symptom-pest"
+                          : i === 2
+                            ? "symptom-leaf-spots"
+                            : i === 3
+                              ? "growth-2"
+                              : i === 4
+                                ? "stage-2"
+                                : i === 5
+                                  ? "stage-3"
+                                  : i === 6
+                                    ? "product-npk"
+                                    : "feature-kits",
+                    )}
+                    alt=""
+                  />
                 </span>
-                <b>{t(category.name)}</b>
+                <b>{t(c)}</b>
               </Link>
             ))}
           </div>

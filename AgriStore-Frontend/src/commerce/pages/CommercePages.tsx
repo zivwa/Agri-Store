@@ -142,7 +142,7 @@ export function CustomerArea({
         </Link>
       </div>
       <div className="customer-workspace">
-        <nav className="account-nav" aria-label={t("Your account")}>
+        <nav className="account-nav" aria-label="Your account">
           {(
             [
               ["/account", "Dashboard", LayoutDashboard],
@@ -179,7 +179,6 @@ export function CustomerArea({
 }
 export function DashboardPage() {
   const { user, role } = useAuth();
-  const { t } = useLanguage();
   const orders = useResource<Order[]>("/orders");
   const addresses = useResource<Address[]>("/addresses");
   const recent = [...(orders.data ?? [])].sort(
@@ -192,12 +191,12 @@ export function DashboardPage() {
     <CustomerArea title="My account">
       <section className="account-welcome">
         <div>
-          <h2>{t("Welcome")}{user?.displayName ? ", " + user.displayName : ""}</h2>
+          <h2>Welcome{user?.displayName ? ", " + user.displayName : ""}</h2>
           {user?.email && <p>{user.email}</p>}
         </div>
         {role === "ADMIN" && (
           <Link className="primary-button" to="/admin">
-            {t("Open admin dashboard")}
+            Open admin dashboard
           </Link>
         )}
       </section>
@@ -205,44 +204,44 @@ export function DashboardPage() {
         <Link to="/my-orders">
           <Package size={24} aria-hidden="true" />
           <div>
-            <h3>{t("My orders")}</h3>
+            <h3>My orders</h3>
             <p>
               {orders.data
-                ? `${recent.length} ${t("total")} · ${inProgress} ${t("in progress")}`
-                : t("View purchases and delivery status")}
+                ? recent.length + " total · " + inProgress + " in progress"
+                : "View purchases and delivery status"}
             </p>
           </div>
         </Link>
         <Link to="/addresses">
           <MapPin size={24} aria-hidden="true" />
           <div>
-            <h3>{t("Delivery addresses")}</h3>
+            <h3>Delivery addresses</h3>
             <p>
               {addresses.data
-                ? `${addresses.data.length} ${t("saved")}`
-                : t("Manage saved delivery locations")}
+                ? addresses.data.length + " saved"
+                : "Manage saved delivery locations"}
             </p>
           </div>
         </Link>
         <Link to="/profile">
           <UserRound size={24} aria-hidden="true" />
           <div>
-            <h3>{t("My profile")}</h3>
-            <p>{t("Update your name and phone")}</p>
+            <h3>My profile</h3>
+            <p>Update your name and phone</p>
           </div>
         </Link>
         <Link to="/cart">
           <ShoppingBag size={24} aria-hidden="true" />
           <div>
-            <h3>{t("Shopping cart")}</h3>
-            <p>{t("Review items before checkout")}</p>
+            <h3>Shopping cart</h3>
+            <p>Review items before checkout</p>
           </div>
         </Link>
       </div>
       <section aria-labelledby="account-recent-orders">
         <div className="account-section-heading">
-          <h2 id="account-recent-orders">{t("Recent orders")}</h2>
-          {recent.length > 0 && <Link to="/my-orders">{t("View all orders")}</Link>}
+          <h2 id="account-recent-orders">Recent orders</h2>
+          {recent.length > 0 && <Link to="/my-orders">View all orders</Link>}
         </div>
         <Pending {...orders} retry={orders.reload} />
         {orders.data && <OrderList orders={recent.slice(0, 3)} />}
@@ -266,7 +265,7 @@ export function ProfilePage() {
     try {
       await api.put("/profile", Object.fromEntries(form));
       resource.reload();
-      setMessage(t("Profile saved."));
+      setMessage("Profile saved.");
     } catch (e) {
       setError(messageFor(e));
     } finally {
@@ -286,9 +285,9 @@ export function ProfilePage() {
                   .toUpperCase()}
               </div>
               <div>
-                <h2>{resource.data.name || t("Your profile")}</h2>
+                <h2>{resource.data.name || "Your profile"}</h2>
                 <p>{resource.data.email}</p>
-                <span>{t("Account details")}</span>
+                <span>Account details</span>
               </div>
             </div>
             <div className="profile-form-heading">
@@ -341,7 +340,6 @@ export function ProfilePage() {
   );
 }
 export function AddressesPage() {
-  const { t } = useLanguage();
   const resource = useResource<Address[]>("/addresses");
   const [editing, setEditing] = useState<Address | null>(null),
     [error, setError] = useState(""),
@@ -365,7 +363,7 @@ export function AddressesPage() {
     }
   }
   async function remove(id: string) {
-    if (!confirm(t("Delete this delivery address?"))) return;
+    if (!confirm("Delete this delivery address?")) return;
     setBusy(true);
     try {
       await api.delete(`/addresses/${id}`);
@@ -392,19 +390,19 @@ export function AddressesPage() {
             </p>
             <div className="button-row">
               <button disabled={busy} onClick={() => setEditing(a)}>
-                {t("Edit address")}
+                Edit address
               </button>
               <button disabled={busy} onClick={() => remove(a.id)}>
-                {t("Delete")}
+                Delete
               </button>
             </div>
           </article>
         ))}
         {resource.data?.length === 0 && (
-          <p>{t("No addresses yet. Add your first delivery address below.")}</p>
+          <p>No addresses yet. Add your first delivery address below.</p>
         )}
       </div>
-      <h2>{editing ? t("Edit address") : t("Add delivery address")}</h2>
+      <h2>{editing ? "Edit address" : "Add delivery address"}</h2>
       <form
         key={editing?.id ?? "new"}
         className="commerce-form form-columns account-address-form"
@@ -421,7 +419,7 @@ export function AddressesPage() {
           ] as const
         ).map(([name, label, complete]) => (
           <label key={name}>
-            {t(label)}
+            {label}
             <input
               name={name}
               defaultValue={editing?.[name] ?? ""}
@@ -440,11 +438,11 @@ export function AddressesPage() {
         ))}
         <div className="button-row">
           <button className="primary-button" disabled={busy}>
-            {busy ? t("Saving…") : t("Save address")}
+            {busy ? "Saving…" : "Save address"}
           </button>
           {editing && (
             <button type="button" onClick={() => setEditing(null)}>
-              {t("Cancel edit")}
+              Cancel edit
             </button>
           )}
         </div>
@@ -454,7 +452,6 @@ export function AddressesPage() {
   );
 }
 export function ProductDetailPage() {
-  const { t } = useLanguage();
   const { slug } = useParams();
   const resource = useResource<Product>(
     `/products/${encodeURIComponent(slug ?? "")}`,
@@ -482,10 +479,7 @@ export function ProductDetailPage() {
         const lines = guestCart(),
           current = lines.find((i) => i.product.id === p.id);
         const total = (current?.quantity ?? 0) + quantity;
-        if (
-          (p.availableStock != null && total > p.availableStock) ||
-          total > 99
-        )
+        if (total > p.availableStock || total > 99)
           throw new Error("Requested quantity exceeds available stock.");
         if (current) current.quantity = total;
         else lines.push({ product: p, quantity });
@@ -501,7 +495,7 @@ export function ProductDetailPage() {
   const p = resource.data;
   return (
     <section className="container commerce-page">
-      <Link to="/shop">← {t("All products")}</Link>
+      <Link to="/shop">← All products</Link>
       <Pending {...resource} retry={resource.reload} />
       {p && (
         <div className="product-detail">
@@ -512,7 +506,7 @@ export function ProductDetailPage() {
                 alt={p.name}
               />
             ) : (
-              <ImageOff size={72} aria-label={t("Product image unavailable")} />
+              <ImageOff size={72} aria-label="Product image unavailable" />
             )}
           </div>
           <div>
@@ -523,18 +517,16 @@ export function ProductDetailPage() {
             <p className="detail-price">{money(p.pricePaise)}</p>
             <p>{p.description}</p>
             <p>
-              {!p.active || p.availableStock === 0
-                ? t("Out of stock")
-                : p.availableStock == null
-                  ? t("Available")
-                  : `${p.availableStock} ${t("available")}`}
+              {p.active && p.availableStock > 0
+                ? `${p.availableStock} available`
+                : "Out of stock"}
             </p>
             <label className="quantity-label">
-              {t("Quantity")}
+              Quantity
               <input
                 type="number"
                 min={1}
-                max={Math.min(p.availableStock ?? 99, 99)}
+                max={Math.min(p.availableStock, 99)}
                 value={quantity}
                 onChange={(e) => setQuantity(Number(e.target.value))}
               />
@@ -546,12 +538,11 @@ export function ProductDetailPage() {
                 !p.active ||
                 quantity < 1 ||
                 !Number.isInteger(quantity) ||
-                (p.availableStock != null &&
-                  quantity > Math.min(p.availableStock, 99))
+                quantity > Math.min(p.availableStock, 99)
               }
               onClick={add}
             >
-              {busy ? t("Adding…") : t("Add to cart")}
+              {busy ? "Adding…" : "Add to cart"}
             </button>
             <Feedback error={error} />
           </div>
@@ -644,10 +635,10 @@ export function CartPage() {
           {cart.items.length === 0 ? (
             <div className="empty-state">
               <ShoppingBag size={40} />
-              <h2>{t("Your cart is ready for a fresh start")}</h2>
-              <p>{t("Explore seeds, nutrients and farm essentials.")}</p>
+              <h2>Your cart is ready for a fresh start</h2>
+              <p>Explore seeds, nutrients and farm essentials.</p>
               <Link className="primary-button" to="/shop">
-                {t("Browse products")}
+                Browse products
               </Link>
             </div>
           ) : (
@@ -658,7 +649,7 @@ export function CartPage() {
                     <Link
                       className="commerce-product-image"
                       to={`/product/${l.product.id.split("::")[0]}`}
-                      aria-label={`${t("View")} ${l.product.name}`}
+                      aria-label={`View ${l.product.name}`}
                     >
                       {l.product.imageUrls?.[0] ? (
                         <ResilientImage
@@ -667,7 +658,7 @@ export function CartPage() {
                           loading="lazy"
                         />
                       ) : (
-                        <ImageOff size={30} aria-label={t("Image unavailable")} />
+                        <ImageOff size={30} aria-label="Image unavailable" />
                       )}
                     </Link>
                     <div className="cart-line-info">
@@ -675,14 +666,13 @@ export function CartPage() {
                         <h2>{l.product.name}</h2>
                       </Link>
                       <p>
-                        {money(l.product.pricePaise)} each
-                        {l.product.availableStock != null &&
-                          ` · ${l.product.availableStock} ${t("in stock")}`}
+                        {money(l.product.pricePaise)} each ·{" "}
+                        {l.product.availableStock} in stock
                       </p>
                     </div>
                     <div className="quantity-controls">
                       <button
-                        aria-label={`${t("Decrease")} ${l.product.name}`}
+                        aria-label={`Decrease ${l.product.name}`}
                         disabled={busy}
                         onClick={() => update(l.product.id, l.quantity - 1)}
                       >
@@ -690,12 +680,10 @@ export function CartPage() {
                       </button>
                       <span>{l.quantity}</span>
                       <button
-                        aria-label={`${t("Increase")} ${l.product.name}`}
+                        aria-label={`Increase ${l.product.name}`}
                         disabled={
                           busy ||
-                          (l.product.availableStock != null &&
-                            l.quantity >=
-                              Math.min(l.product.availableStock, 99))
+                          l.quantity >= Math.min(l.product.availableStock, 99)
                         }
                         onClick={() => update(l.product.id, l.quantity + 1)}
                       >
@@ -707,7 +695,7 @@ export function CartPage() {
                       disabled={busy}
                       onClick={() => update(l.product.id, 0)}
                     >
-                      {t("Remove")}
+                      Remove
                     </button>
                   </article>
                 ))}
@@ -830,13 +818,13 @@ export function CheckoutPage() {
         <>
           {!cart.data.items.length ? (
             <p>
-              {t("Your cart is empty.")} <Link to="/shop">{t("Browse products")}</Link>
+              Your cart is empty. <Link to="/shop">Browse products</Link>
             </p>
           ) : !addresses.data.length ? (
             <p>
-              {t("Add a delivery address before placing your order.")}{" "}
+              Add a delivery address before placing your order.{" "}
               <Link className="primary-button" to="/addresses">
-                {t("Add address")}
+                Add address
               </Link>
             </p>
           ) : (
@@ -860,7 +848,7 @@ export function CheckoutPage() {
               <div
                 className="payment-methods"
                 role="radiogroup"
-                aria-label={t("Payment method")}
+                aria-label="Payment method"
               >
                 <label className={method === "COD" ? "selected" : ""}>
                   <input
@@ -920,13 +908,13 @@ export function CheckoutPage() {
                           alt={l.product.name}
                         />
                       ) : (
-                        <ImageOff size={28} aria-label={t("Image unavailable")} />
+                        <ImageOff size={28} aria-label="Image unavailable" />
                       )}
                     </div>
                     <div>
                       <strong>{l.product.name}</strong>
                       <small>
-                        {t("Qty")} {l.quantity} · {money(l.product.pricePaise)} {t("each")}
+                        Qty {l.quantity} · {money(l.product.pricePaise)} each
                       </small>
                     </div>
                     <strong>{money(l.lineTotalPaise)}</strong>
@@ -934,7 +922,7 @@ export function CheckoutPage() {
                 ))}
               </div>
               <label>
-                {t("Coupon code")}
+                Coupon code
                 <input
                   value={coupon}
                   onChange={(event) => {
@@ -950,7 +938,7 @@ export function CheckoutPage() {
                 disabled={!coupon.trim() || quoting || busy}
                 onClick={() => void applyCoupon()}
               >
-                {quoting ? t("Applying…") : t("Apply coupon")}
+                {quoting ? "Applying…" : "Apply coupon"}
               </button>
               <div className="checkout-totals">
                 <div>
@@ -959,7 +947,7 @@ export function CheckoutPage() {
                 </div>
                 {quote && (
                   <div>
-                    <span>{t("Discount")} ({quote.couponCode})</span>
+                    <span>Discount ({quote.couponCode})</span>
                     <strong>−{money(quote.discountPaise)}</strong>
                   </div>
                 )}
@@ -979,9 +967,9 @@ export function CheckoutPage() {
                 disabled={busy || quoting || (!!coupon.trim() && !quote)}
               >
                 {busy
-                  ? t("Placing order…")
+                  ? "Placing order…"
                   : method === "TEST"
-                    ? t("Continue to test payment")
+                    ? "Continue to test payment"
                     : t("Place order")}
               </button>
               <Feedback error={error} />
@@ -993,7 +981,6 @@ export function CheckoutPage() {
   );
 }
 export function OrderList({ orders }: { orders: Order[] }) {
-  const { language, t } = useLanguage();
   return orders.length ? (
     <div className="order-list">
       {orders.map((o) => (
@@ -1006,27 +993,26 @@ export function OrderList({ orders }: { orders: Order[] }) {
                 loading="lazy"
               />
             ) : (
-              <ImageOff size={26} aria-label={t("Image unavailable")} />
+              <ImageOff size={26} aria-label="Image unavailable" />
             )}
           </span>
           <div>
-            <strong>{t("Order")} {o.id.slice(0, 8)}</strong>
+            <strong>Order {o.id.slice(0, 8)}</strong>
             <p>
-              {new Date(o.createdAt).toLocaleDateString(
-                language === "hi" ? "hi-IN" : "en-IN",
-              )} · {o.items.length} {t("item types")}
+              {new Date(o.createdAt).toLocaleDateString("en-IN")} ·{" "}
+              {o.items.length} item types
             </p>
           </div>
-          <span className="status-badge">{t(o.status.replaceAll("_", " "))}</span>
+          <span className="status-badge">{o.status.replaceAll("_", " ")}</span>
           <strong>{money(o.totalPaise)}</strong>
         </Link>
       ))}
     </div>
   ) : (
     <div className="empty-state">
-      <h3>{t("No orders yet")}</h3>
-      <p>{t("Your order history will appear here after checkout.")}</p>
-      <Link to="/shop">{t("Explore products")}</Link>
+      <h3>No orders yet</h3>
+      <p>Your order history will appear here after checkout.</p>
+      <Link to="/shop">Explore products</Link>
     </div>
   );
 }
@@ -1046,7 +1032,6 @@ export function OrderDetailPage({
   payment?: boolean;
   confirmation?: boolean;
 }) {
-  const { t } = useLanguage();
   const { id, orderId } = useParams();
   const resource = useResource<Order>(`/orders/${id ?? orderId}`);
   const [error, setError] = useState(""),
@@ -1084,15 +1069,15 @@ export function OrderDetailPage({
         <>
           <h2>
             {confirmation
-              ? t("Your order has been placed")
-              : `${t("Order")} ${o.id.slice(0, 8)}`}
+              ? "Your order has been placed"
+              : `Order ${o.id.slice(0, 8)}`}
           </h2>
-          <p className="order-reference">{t("Reference")}: {o.id}</p>
+          <p className="order-reference">Reference: {o.id}</p>
           <p>
             <span className="status-badge">
               {o.status.replaceAll("_", " ")}
             </span>{" "}
-            · {t("Payment")}: {t(o.paymentStatus.replaceAll("_", " "))}
+            · Payment: {o.paymentStatus.replaceAll("_", " ")}
           </p>
           <div className="checkout-lines">
             {o.items.map((l) => (
@@ -1105,13 +1090,13 @@ export function OrderDetailPage({
                       loading="lazy"
                     />
                   ) : (
-                    <ImageOff size={28} aria-label={t("Image unavailable")} />
+                    <ImageOff size={28} aria-label="Image unavailable" />
                   )}
                 </div>
                 <div>
                   <strong>{l.name}</strong>
                   <small>
-                    {t("Qty")} {l.quantity} · {money(l.unitPricePaise)} {t("each")}
+                    Qty {l.quantity} · {money(l.unitPricePaise)} each
                   </small>
                 </div>
                 <strong>{money(l.unitPricePaise * l.quantity)}</strong>
@@ -1120,11 +1105,11 @@ export function OrderDetailPage({
           </div>
           {!!o.discountPaise && (
             <p className="order-discount">
-              {t("Coupon")} {o.couponCode}: −{money(o.discountPaise)}
+              Coupon {o.couponCode}: −{money(o.discountPaise)}
             </p>
           )}
-          <h3>{t("Total")} {money(o.totalPaise)}</h3>
-          <h3>{t("Deliver to")}</h3>
+          <h3>Total {money(o.totalPaise)}</h3>
+          <h3>Deliver to</h3>
           <p>
             {o.address.name}
             <br />
@@ -1137,7 +1122,8 @@ export function OrderDetailPage({
           {o.status === "PAYMENT_PENDING" && (
             <div className="payment-actions">
               <p className="environment-note">
-                {t("This is a payment simulation. No card details or money are collected.")}
+                This is a payment simulation. No card details or money are
+                collected.
               </p>
               <div className="button-row">
                 <button
@@ -1145,49 +1131,51 @@ export function OrderDetailPage({
                   disabled={busy}
                   onClick={() => pay(true)}
                 >
-                  {t("Complete test payment")}
+                  Complete test payment
                 </button>
                 <button disabled={busy} onClick={() => pay(false)}>
-                  {t("Simulate declined payment")}
+                  Simulate declined payment
                 </button>
               </div>
             </div>
           )}
           {o.status === "PAYMENT_FAILED" && (
             <p role="alert">
-              {t("The test payment was declined. Stock was released. You can place a new order from the catalogue.")}
+              The test payment was declined. Stock was released. You can place a
+              new order from the catalogue.
             </p>
           )}
           <Feedback error={error} />
-          <Link to="/my-orders">{t("View all orders")}</Link>
+          <Link to="/my-orders">View all orders</Link>
         </>
       )}
     </CustomerArea>
   );
 }
 export function AboutPage() {
-  const { t } = useLanguage();
   return (
     <section className="container commerce-page prose-page">
-      <h1>{t("About AgroCare")}</h1>
+      <h1>About AgroCare</h1>
       <p>
-        {t("AgroCare brings seeds, crop care and farm essentials into one shopping experience.")}
+        AgroCare brings seeds, crop care and farm essentials into one shopping
+        experience.
       </p>
-      <h2>{t("Find what your farm needs")}</h2>
+      <h2>Find what your farm needs</h2>
       <p>
-        {t("Browse products by category, keep your delivery addresses together and follow your orders from your account.")}
+        Browse products by category, keep your delivery addresses together and
+        follow your orders from your account.
       </p>
       <p>
-        {t("This development store uses sample inventory. No real purchases or deliveries are processed.")}
+        This development store uses sample inventory. No real purchases or
+        deliveries are processed.
       </p>
       <Link className="primary-button" to="/shop">
-        {t("Explore the catalogue")}
+        Explore the catalogue
       </Link>
     </section>
   );
 }
 export function ContactPage() {
-  const { t } = useLanguage();
   const store = useResource<{ settings: StoreSettings }>("/store");
   const [error, setError] = useState(""),
     [message, setMessage] = useState(""),
@@ -1201,7 +1189,7 @@ export function ContactPage() {
     try {
       await api.post("/contact", Object.fromEntries(new FormData(form)));
       setMessage(
-        t("Your message was saved. The store team can view it in the admin inbox."),
+        "Your message was saved. The store team can view it in the admin inbox.",
       );
       form.reset();
     } catch (e) {
@@ -1212,23 +1200,23 @@ export function ContactPage() {
   }
   return (
     <section className="container commerce-page prose-page">
-      <h1>{t("Contact us")}</h1>
-      <p>{t("Ask about products, your account or an order.")}</p>
+      <h1>Contact us</h1>
+      <p>Ask about products, your account or an order.</p>
       {store.data &&
         store.data.settings.contactEmail !== "support@example.com" && (
           <p>
-            {t("Email")}: {store.data.settings.contactEmail}
+            Email: {store.data.settings.contactEmail}
             <br />
             {store.data.settings.supportPhone}
           </p>
         )}
       <form className="commerce-form" onSubmit={submit}>
         <label>
-          {t("Name")}
+          Name
           <input name="name" required autoComplete="name" maxLength={120} />
         </label>
         <label>
-          {t("Email")}
+          Email
           <input
             name="email"
             type="email"
@@ -1238,11 +1226,11 @@ export function ContactPage() {
           />
         </label>
         <label>
-          {t("Message")}
+          Message
           <textarea name="message" required maxLength={4000} rows={6} />
         </label>
         <button className="primary-button" disabled={busy}>
-          {busy ? t("Sending…") : t("Send message")}
+          {busy ? "Sending…" : "Send message"}
         </button>
         <Feedback error={error} message={message} />
       </form>

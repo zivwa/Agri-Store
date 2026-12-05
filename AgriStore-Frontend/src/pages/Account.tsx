@@ -20,9 +20,7 @@ import { asset, products } from "../data/catalogue";
 import { Heading, ProductCard } from "../components/ui";
 import { useStore } from "../context/Store";
 import { readStore, writeStore } from "../services/storage";
-import { useLanguage } from "../context/Language";
 export function Account() {
-  const { t } = useLanguage();
   const [register, setRegister] = useState(false),
     [message, setMessage] = useState("");
   return (
@@ -30,29 +28,29 @@ export function Account() {
       <section className="panel">
         <UserRound size={38} />
         <h1>
-          {t(register ? "Create Your AgriStore Account" : "Sign In to AgriStore")}
+          {register ? "Create Your AgriStore Account" : "Sign In to AgriStore"}
         </h1>
-        <p>{t("Manage orders, your farm and saved products.")}</p>
+        <p>Manage orders, your farm and saved products.</p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setMessage(
-              t("Your form is valid. Authentication is awaiting backend integration; you have not been signed in."),
+              "Your form is valid. Authentication is awaiting backend integration; you have not been signed in.",
             );
           }}
         >
           {register && (
             <label>
-              {t("Full Name")}
+              Full Name
               <input required autoComplete="name" />
             </label>
           )}
           <label>
-            {t("Email Address")}
+            Email Address
             <input required type="email" autoComplete="email" />
           </label>
           <label>
-            {t("Password")}
+            Password
             <input
               required
               type="password"
@@ -61,7 +59,7 @@ export function Account() {
             />
           </label>
           <button className="button green">
-            {t(register ? "Create Account" : "Sign In")}
+            {register ? "Create Account" : "Sign In"}
           </button>
         </form>
         {message && (
@@ -77,10 +75,10 @@ export function Account() {
           }}
         >
           {register
-            ? t("Already have an account? Sign In")
-            : t("New to AgriStore? Register")}
+            ? "Already have an account? Sign In"
+            : "New to AgriStore? Register"}
         </button>
-        <p className="muted">{t("Passwords are not stored by this preview.")}</p>
+        <p className="muted">Passwords are not stored by this preview.</p>
       </section>
     </main>
   );

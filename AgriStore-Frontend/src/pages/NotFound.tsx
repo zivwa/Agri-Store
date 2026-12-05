@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   Camera,
   Upload,
@@ -20,14 +20,15 @@ import { asset, products } from "../data/catalogue";
 import { Heading, ProductCard } from "../components/ui";
 import { useStore } from "../context/Store";
 import { readStore, writeStore } from "../services/storage";
-import { useLanguage } from "../context/Language";
 export function NotFound() {
-  const { t } = useLanguage();
   return (
     <main className="standard-page empty-state">
       <Sprout size={52} />
-      <h1>{t("We couldn't find that page")}</h1>
-      <p>{t("Head back to AgriStore to continue exploring.")}</p>
+      <h1>We couldn't find that page</h1>
+      <p>Head back to AgriStore to continue exploring.</p>
+      <Link className="button green" to="/">
+        Back to Home
+      </Link>
     </main>
   );
 }

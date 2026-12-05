@@ -17,7 +17,6 @@ import { useAuth } from "../auth/AuthContext";
 import { api, localAuth } from "../services/api";
 import { messageFor } from "../services/commerce";
 import { Eye, EyeOff } from "lucide-react";
-import { useLanguage } from "../../context/Language";
 
 function readable(error: unknown): string {
   const code =
@@ -83,7 +82,6 @@ export function AuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
   );
 }
 function FirebaseAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
-  const { t } = useLanguage();
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [showPassword, setShowPassword] = useState(false),
@@ -219,14 +217,14 @@ function FirebaseAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
   };
   const title =
     mode === "login"
-      ? (location.pathname === "/admin/login" ? t("Administrator login") : t("Log in"))
+      ? (location.pathname === "/admin/login" ? "Administrator login" : "Log in")
       : mode === "register"
-        ? t("Create your AgriStore account")
-        : t("Reset password");
+        ? "Create your AgriStore account"
+        : "Reset password";
   return (
     <section className="container auth-panel" aria-labelledby="auth-title">
       <h1 id="auth-title">{title}</h1>
-      {mode !== "reset" && location.pathname !== "/admin/login" && <div className="auth-method-switch" role="tablist" aria-label={t("Sign-in method")}><button type="button" role="tab" aria-selected={authMethod === "email"} className={authMethod === "email" ? "selected" : ""} onClick={() => { setAuthMethod("email"); setError(""); setMessage(""); }}>{t("Email")}</button><button type="button" role="tab" aria-selected={authMethod === "phone"} className={authMethod === "phone" ? "selected" : ""} onClick={() => { setAuthMethod("phone"); setError(""); setMessage(""); }}>{t("Phone number")}</button></div>}
+      {mode !== "reset" && location.pathname !== "/admin/login" && <div className="auth-method-switch" role="tablist" aria-label="Sign-in method"><button type="button" role="tab" aria-selected={authMethod === "email"} className={authMethod === "email" ? "selected" : ""} onClick={() => { setAuthMethod("email"); setError(""); setMessage(""); }}>Email</button><button type="button" role="tab" aria-selected={authMethod === "phone"} className={authMethod === "phone" ? "selected" : ""} onClick={() => { setAuthMethod("phone"); setError(""); setMessage(""); }}>Phone number</button></div>}
       <form
         onSubmit={authMethod === "phone" ? (phoneStep === "code" ? verifyPhoneCode : sendPhoneCode) : submit}
         className="auth-form"
@@ -234,7 +232,7 @@ function FirebaseAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
       >
         {mode === "register" && (
           <label>
-            {t("Name")}
+            Name
             <input
               autoComplete="name"
               value={name}
@@ -244,12 +242,12 @@ function FirebaseAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
             />
           </label>
         )}
-        {mode === "register" && authMethod === "email" && <label>{t("Phone number")}<input type="tel" autoComplete="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" maxLength={10} value={phone} onChange={e=>setPhone(e.target.value)} required disabled={working !== null}/></label>}
-        {authMethod === "phone" && <label>{t("Mobile number")}<input type="tel" autoComplete="tel" inputMode="numeric" placeholder={t("10-digit mobile number")} pattern="[6-9][0-9]{9}" maxLength={10} value={phone} onChange={e=>setPhone(e.target.value)} required disabled={working !== null || phoneStep === "code"} /></label>}
-        {authMethod === "phone" && phoneStep === "code" && <label>{t("SMS verification code")}<input type="text" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={phoneCode} onChange={e=>setPhoneCode(e.target.value.replace(/\D/g, ""))} required disabled={working !== null} /></label>}
+        {mode === "register" && authMethod === "email" && <label>Phone number<input type="tel" autoComplete="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" maxLength={10} value={phone} onChange={e=>setPhone(e.target.value)} required disabled={working !== null}/></label>}
+        {authMethod === "phone" && <label>Mobile number<input type="tel" autoComplete="tel" inputMode="numeric" placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" maxLength={10} value={phone} onChange={e=>setPhone(e.target.value)} required disabled={working !== null || phoneStep === "code"} /></label>}
+        {authMethod === "phone" && phoneStep === "code" && <label>SMS verification code<input type="text" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={phoneCode} onChange={e=>setPhoneCode(e.target.value.replace(/\D/g, ""))} required disabled={working !== null} /></label>}
         {authMethod === "phone" && <div id="phone-recaptcha" className="phone-recaptcha" />}
         {authMethod === "email" && <label>
-          {t("Email")}
+          Email
           <input
             type="email"
             autoComplete="email"
@@ -261,7 +259,7 @@ function FirebaseAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
         </label>}
         {authMethod === "email" && mode !== "reset" && (
           <label>
-            {t("Password")}
+            Password
             <div className="password-input-wrap">
               <input
                 type={showPassword ? "text" : "password"}
@@ -277,7 +275,7 @@ function FirebaseAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
               <button
                 type="button"
                 className="password-visibility-toggle"
-                aria-label={t(showPassword ? "Hide password" : "Show password")}
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-pressed={showPassword}
                 onClick={() => setShowPassword((visible) => !visible)}
               >
@@ -291,13 +289,13 @@ function FirebaseAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
           className="primary-button"
           type="submit"
         >
-          {working === "email" ? t("Please wait...") : authMethod === "phone" ? (phoneStep === "code" ? t("Verify code and continue") : t("Send verification code")) : title}
+          {working === "email" ? "Please wait..." : authMethod === "phone" ? (phoneStep === "code" ? "Verify code and continue" : "Send verification code") : title}
         </button>
-        {authMethod === "phone" && phoneStep === "code" && <button type="button" className="auth-text-button" onClick={() => { confirmation.current = null; setPhoneStep("number"); setPhoneCode(""); setMessage(""); setError(""); verifier.current?.clear(); verifier.current = null; }} disabled={working !== null}>{t("Change number")}</button>}
+        {authMethod === "phone" && phoneStep === "code" && <button type="button" className="auth-text-button" onClick={() => { confirmation.current = null; setPhoneStep("number"); setPhoneCode(""); setMessage(""); setError(""); verifier.current?.clear(); verifier.current = null; }} disabled={working !== null}>Change number</button>}
       </form>
       {authMethod === "email" && mode !== "reset" && (
         <>
-          <div className="auth-divider">{t("or")}</div>
+          <div className="auth-divider">or</div>
           <button
             type="button"
             className="primary-button google-signin"
@@ -306,33 +304,32 @@ function FirebaseAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
           >
             <GoogleMark />
             {working === "google"
-              ? t("Signing in with Google...")
-              : t("Sign in with Google")}
+              ? "Signing in with Google..."
+              : "Sign in with Google"}
           </button>
         </>
       )}
       {error && (
         <p role="alert" className="auth-error auth-feedback">
-          {t(error)}
+          {error}
         </p>
       )}
       {message && (
         <p role="status" className="auth-feedback">
-          {t(message)}
+          {message}
         </p>
       )}
       <div className="auth-links">
-        {mode !== "login" && <Link to="/login">{t("Log in")}</Link>}
-        {mode !== "register" && <Link to="/register">{t("Create an account")}</Link>}
+        {mode !== "login" && <Link to="/login">Log in</Link>}
+        {mode !== "register" && <Link to="/register">Create an account</Link>}
         {mode !== "reset" && (
-          <Link to="/forgot-password">{t("Forgot password?")}</Link>
+          <Link to="/forgot-password">Forgot password?</Link>
         )}
       </div>
     </section>
   );
 }
 function LocalAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
-  const { t } = useLanguage();
   const { acceptSession } = useAuth();
   const navigate = useNavigate(),
     location = useLocation();
@@ -342,10 +339,10 @@ function LocalAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
   const admin = location.pathname === "/admin/login";
   const title =
     mode === "register"
-      ? t("Create your account")
+      ? "Create your account"
       : admin
-        ? t("Admin login")
-        : t("Log in");
+        ? "Admin login"
+        : "Log in";
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -379,28 +376,29 @@ function LocalAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
   if (mode === "reset")
     return (
       <section className="container auth-panel">
-        <h1>{t("Password assistance")}</h1>
+        <h1>Password assistance</h1>
         <p>
-          {t("Local development accounts do not send email. Contact the environment owner to reset your local account.")}
+          Local development accounts do not send email. Contact the environment
+          owner to reset your local account.
         </p>
-        <Link to="/login">{t("Return to login")}</Link>
+        <Link to="/login">Return to login</Link>
       </section>
     );
   return (
     <section className="container auth-panel">
       <h1>{title}</h1>
       <p className="environment-note">
-        {t("Local development accounts · no real payments")}
+        Local development accounts · no real payments
       </p>
       <form className="auth-form" onSubmit={submit} aria-busy={busy}>
         {mode === "register" && (
           <label>
-            {t("Name")}
+            Name
             <input name="name" autoComplete="name" required maxLength={120} />
           </label>
         )}
         <label>
-          {t("Email")}
+          Email
           <input
             name="email"
             type="email"
@@ -410,7 +408,7 @@ function LocalAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
           />
         </label>
         <label>
-          {t("Password")}
+          Password
           <div className="password-input-wrap">
             <input
               name="password"
@@ -425,7 +423,7 @@ function LocalAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
             <button
               type="button"
               className="password-visibility-toggle"
-              aria-label={t(showPassword ? "Hide password" : "Show password")}
+              aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
               onClick={() => setShowPassword((visible) => !visible)}
             >
@@ -434,37 +432,36 @@ function LocalAuthForm({ mode }: { mode: "login" | "register" | "reset" }) {
           </div>
         </label>
         <button className="primary-button" disabled={busy}>
-          {busy ? t("Please wait…") : title}
+          {busy ? "Please wait…" : title}
         </button>
-        {error && <p role="alert">{t(error)}</p>}
+        {error && <p role="alert">{error}</p>}
       </form>
       <div className="auth-links">
-        <Link to="/login">{t("Customer login")}</Link>
-        <Link to="/register">{t("Create account")}</Link>
-        <Link to="/admin/login">{t("Admin login")}</Link>
+        <Link to="/login">Customer login</Link>
+        <Link to="/register">Create account</Link>
+        <Link to="/admin/login">Admin login</Link>
       </div>
     </section>
   );
 }
 export function AccountPage() {
   const { user, role, logout } = useAuth();
-  const { t } = useLanguage();
   const navigate = useNavigate();
   return (
     <section className="container auth-panel">
-      <h1>{t("My account")}</h1>
-      <p>{t("Email")}: {user?.email}</p>
+      <h1>My account</h1>
+      <p>Email: {user?.email}</p>
       <p>
-        {t("Role")}: <strong>{t(role || "")}</strong>
+        Role: <strong>{role}</strong>
       </p>
       <div className="customer-subnav">
-        <Link to="/cart">{t("Shopping cart")}</Link>
-        <Link to="/addresses">{t("Delivery addresses")}</Link>
+        <Link to="/cart">Shopping cart</Link>
+        <Link to="/addresses">Delivery addresses</Link>
       </div>
       {role === "ADMIN" && (
         <p>
           <Link className="primary-button" to="/admin">
-            {t("Open admin dashboard")}
+            Open admin dashboard
           </Link>
         </p>
       )}
@@ -475,7 +472,7 @@ export function AccountPage() {
           navigate("/login");
         }}
       >
-        {t("Log out")}
+        Log out
       </button>
     </section>
   );

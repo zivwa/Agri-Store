@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   Truck,
   PackageCheck,
+  RefreshCw,
   Headphones,
   Heart,
   ShoppingCart,
@@ -28,16 +29,15 @@ export function Heading({
   label?: string;
   id?: string;
 }) {
-  const { t } = useLanguage();
   return (
     <div className="section-heading" id={id}>
       <h2>
         <Sprout />
-        {typeof children === "string" ? t(children) : children}
+        {children}
       </h2>
       {to && (
         <Link to={to}>
-          {t(label)} <ArrowRight size={17} />
+          {label} <ArrowRight size={17} />
         </Link>
       )}
     </div>
@@ -63,11 +63,11 @@ export function Hero({
   to: string;
   secondary?: string;
 }) {
-  const { language, t } = useLanguage();
+  const { language } = useLanguage();
   return (
     <div className={"raster-hero " + image}>
-      <ResilientImage src={asset(image)} alt={t(label)} />
-      <Link className="hero-hotspot" to={to} aria-label={t(label)} />
+      <ResilientImage src={asset(image)} alt={label} />
+      <Link className="hero-hotspot" to={to} aria-label={label} />
       {language === "hi" && /^(home|classic|companion)-hero$/.test(image) && (
         <div className="hero-localized">
           <h1>
@@ -101,23 +101,32 @@ export function Hero({
         <Link
           className="hero-secondary-hotspot"
           to={secondary}
-          aria-label={t("Explore smart farming")}
+          aria-label="Explore smart farming"
         />
       )}
     </div>
   );
 }
-export function TrustStrip({ featured = false }: { featured?: boolean }) {
+export function TrustStrip({
+  featured = false,
+  showReturns = true,
+}: {
+  featured?: boolean;
+  showReturns?: boolean;
+}) {
   const { t } = useLanguage();
   const entries = [
     [ShieldCheck, "100% Genuine", "& Branded Products"],
     [Truck, "Pan-India", "Delivery"],
     [PackageCheck, "Secure", "Payments"],
+    [RefreshCw, "Easy", "Returns"],
     [Headphones, "Expert", "Agri Support"],
   ] as const;
-  const benefits = featured
-    ? entries
-    : [...entries, [Sprout, "Farmer", "Trusted Platform"] as const];
+  const benefits = (
+    featured
+      ? entries
+      : [...entries, [Sprout, "Farmer", "Trusted Platform"] as const]
+  ).filter(([Icon]) => showReturns || Icon !== RefreshCw);
   return (
     <div
       className={featured ? "trust-strip trust-strip-featured" : "trust-strip"}
@@ -135,44 +144,15 @@ export function TrustStrip({ featured = false }: { featured?: boolean }) {
     </div>
   );
 }
-export function BenefitsBanner() {
-  return (
-    <div className="benefits-banner">
-      <ResilientImage
-        src={asset("home-benefits-banner")}
-        alt="100% genuine and branded products, Pan-India delivery, secure payments, and expert agri support."
-        lang="en"
-        width={2138}
-        height={314}
-        loading="lazy"
-      />
-      <TrustStrip featured />
-    </div>
-  );
-}
-export function Stars({
-  rating,
-  reviews,
-}: {
-  rating: number;
-  reviews?: number;
-}) {
-  return (
-    <span className="stars">
-      <span aria-label="Rating">★★★★★</span> <b>{rating}</b>
-      {reviews !== undefined && (
-        <small> ({reviews.toLocaleString("en-IN")})</small>
-      )}
-    </span>
-  );
-}
 export function ProductCard({
   product: p,
   compact = false,
+  compare = false,
   selectPack = false,
 }: {
   product: Product;
   compact?: boolean;
+  compare?: boolean;
   selectPack?: boolean;
 }) {
   const store = useStore();
@@ -181,8 +161,6 @@ export function ProductCard({
   const [pack, setPack] = useState(p.pack);
   const options: ProductPack[] = selectPack ? (p.packOptions ?? [p]) : [p];
   const selected = options.find((option) => option.pack === pack) ?? p;
-  const selectedStock =
-    selected.stock === undefined ? p.stock : selected.stock;
   const { price, mrp } = selected;
   const discount =
     mrp !== undefined && mrp > price ? Math.round((1 - price / mrp) * 100) : 0;
@@ -194,30 +172,19 @@ export function ProductCard({
         <Link to={productUrl}>
           <ResilientImage src={asset(p.image)} alt={p.name} loading="lazy" />
         </Link>
-        <span
-          className={
-            "badge " +
-            ((selectPack && discount > 0) ||
-            p.demo ||
-            /New|Recommended|Popular|Combo/.test(p.badge)
-              ? "orange"
-              : "")
-          }
-        >
-          {selectPack && discount > 0 ? `${discount}% OFF` : t(p.badge)}
-        </span>
+        {selectPack && discount > 0 ? (
+          <span className="badge orange">{discount}% OFF</span>
+        ) : p.demo ? (
+          <span className="badge orange">{t("Demo Product")}</span>
+        ) : null}
         <button
           className={
             "heart " + (store.wishlist.includes(p.id) ? "selected" : "")
           }
           aria-label={
-            t(
-              store.wishlist.includes(p.id)
-                ? "Remove from wishlist"
-                : "Save to wishlist",
-            ) +
-            ": " +
-            p.name
+            (store.wishlist.includes(p.id) ? "Remove " : "Save ") +
+            p.name +
+            " to wishlist"
           }
           onClick={() => store.wish(p.id)}
         >
@@ -231,24 +198,8 @@ export function ProductCard({
         <Link className="product-title" to={productUrl}>
           {p.name}
         </Link>
-        {!p.demo && (
-          <div className="rating-row">
-            <Stars rating={p.rating} reviews={p.reviews} />
-            {!compact && (
-              <span className="verified">
-                <CheckCircle size={12} /> {t("Verified Product")}
-              </span>
-            )}
-          </div>
-        )}
-        {!compact && (
-          <p className="muted product-desc">
-            {p.demo
-              ? p.subtitle
-              : p.id === "paddy-seeds"
-                ? "High yielding · Medium duration · Disease tolerant"
-                : p.subtitle + " · Better growth · Multiple crops"}
-          </p>
+        {!compact && p.subtitle && (
+          <p className="muted product-desc">{p.subtitle}</p>
         )}
         {selectPack && <p className="more-product-brand">{p.brand}</p>}
         {!selectPack && (
@@ -281,7 +232,27 @@ export function ProductCard({
             </select>
           </label>
         )}
+        {!compact && (
+          <span className="stock">
+            {p.demo ? t("Preview only") : `● In Stock (${p.stock}+)`}
+          </span>
+        )}
         <div className="product-actions">
+          {compare && !p.demo && (
+            <label className="compare-check">
+              <input
+                type="checkbox"
+                checked={store.compare.includes(p.id)}
+                onChange={() => store.comparison(p.id)}
+              />{" "}
+              Compare
+            </label>
+          )}
+          {!compact && (
+            <Link className="quick-view" to={productUrl}>
+              {t("Quick View")}
+            </Link>
+          )}
           {p.demo ? (
             <Link className="button green small" to={productUrl}>
               {t("View in Store")} <ArrowRight size={14} aria-hidden="true" />
@@ -290,8 +261,7 @@ export function ProductCard({
             <button
               className="button green small"
               disabled={
-                ("sample" in selected && selected.sample) ||
-                (selectedStock != null && selectedStock < 1)
+                ("sample" in selected && selected.sample) || p.stock < 1
               }
               onClick={() => store.add(p, 1, selected.pack, price)}
             >
@@ -314,7 +284,6 @@ export function CropPhoto({
   selected?: boolean;
   onClick: () => void;
 }) {
-  const { t } = useLanguage();
   return (
     <button
       className={"crop-tile " + (selected ? "active" : "")}
@@ -323,7 +292,7 @@ export function CropPhoto({
       onClick={onClick}
     >
       <ResilientImage src={asset(image)} alt="" />
-      <b>{t(name)}</b>
+      <b>{name}</b>
       {selected && (
         <CheckCircle className="crop-check" size={22} aria-hidden="true" />
       )}
@@ -337,16 +306,13 @@ export function EmptyState({
   title: string;
   children: ReactNode;
 }) {
-  const { t } = useLanguage();
   return (
     <div className="empty-state">
       <ShoppingCart size={48} />
-      <h2>{t(title)}</h2>
-      <p>
-        {typeof children === "string" ? t(children) : children}
-      </p>
+      <h2>{title}</h2>
+      <p>{children}</p>
       <Link to="/shop" className="button green">
-        {t("Explore Products")}
+        Explore Products
       </Link>
     </div>
   );

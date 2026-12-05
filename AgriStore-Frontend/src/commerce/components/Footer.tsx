@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Brand from "./Brand";
-import { useLanguage } from "../../context/Language";
+import { FooterSocialLinks } from "../../components/Footer";
+import { useLanguage } from "../i18n/LanguageContext";
 export default function Footer() {
   const { t } = useLanguage();
   return (
@@ -9,6 +10,8 @@ export default function Footer() {
         <div>
           <Brand />
           <p>{t("AgriStore brings crop care and farm essentials into one shopping experience.")}</p>
+          <FooterSocialLinks includeYouTube={false} />
+          <small>{t("Development store · no real payments or deliveries.")}</small>
         </div>
         <div>
           <h4>{t("Explore")}</h4>
@@ -28,10 +31,12 @@ export default function Footer() {
           <Link to="/policies">{t("Shipping policy")}</Link>
           <Link to="/policies">{t("Return policy")}</Link>
           <Link to="/support">{t("Contact")}</Link>
+          <a href="/image-credits.html">{t("Image credits")}</a>
         </div>
       </div>
       <div className="container footer-bottom">
-        &copy; {new Date().getFullYear()} AgriStore
+        &copy; {new Date().getFullYear()} AgriStore - Development by ZIVWA Global
+        Solutions
       </div>
     </footer>
   );

@@ -1,27 +1,18 @@
-import { products } from "./catalogue";
-
-const inStock = products.filter(
-  (product) =>
-    !product.demo && (product.stock == null || product.stock > 0),
-);
-const trendingIds = [
-  "spider-500-sc",
-  "amistar-top",
-  "humic-acid",
-  "agriboost-kit",
-  "mancozeb",
-  "imidacloprid",
-];
+import type { Product as CatalogProduct } from "../commerce/types/catalog";
+import type { Product } from "../types";
 
 export const productCollections = {
-  "best-selling": {
-    title: "Best Selling",
-    products: [...inStock].sort((a, b) => b.reviews - a.reviews),
-  },
-  trending: {
-    title: "Trending",
-    products: trendingIds.flatMap((id) =>
-      inStock.filter((product) => product.id === id),
-    ),
-  },
-};
+  "best-selling": "Best Selling",
+  trending: "Trending",
+} as const;
+
+export function collectionProducts(
+  collection: keyof typeof productCollections,
+  products: Product[],
+  byId: ReadonlyMap<string, CatalogProduct>,
+) {
+  return products.filter((product) => {
+    const saved = byId.get(product.id);
+    return saved?.active && saved.offerSections?.includes(collection) && product.stock > 0;
+  });
+}

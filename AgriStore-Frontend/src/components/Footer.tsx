@@ -13,6 +13,29 @@ const socialLinks = [
   { name: "Facebook", url: "https://www.facebook.com/", icon: "facebook" },
 ];
 
+export function FooterSocialLinks({ includeYouTube = true } = {}) {
+  return (
+    <div className="socials">
+      {socialLinks.filter(({ name }) => includeYouTube || name !== "YouTube").map(({ name, url, icon }) => (
+        <a
+          key={name}
+          href={url}
+          aria-label={name}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <ResilientImage
+            src={`/assets/social-${icon}.svg`}
+            alt=""
+            width="19"
+            height="19"
+          />
+        </a>
+      ))}
+    </div>
+  );
+}
+
 export default function Footer() {
   const { t } = useLanguage();
   return (
@@ -30,24 +53,7 @@ export default function Footer() {
               "Your one-stop online store for seeds, fertilizers, pesticides, crop nutrition and farm tools.",
             )}
           </p>
-          <div className="socials">
-            {socialLinks.map(({ name, url, icon }) => (
-              <a
-                key={name}
-                href={url}
-                aria-label={name}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <ResilientImage
-                  src={`/assets/social-${icon}.svg`}
-                  alt=""
-                  width="19"
-                  height="19"
-                />
-              </a>
-            ))}
-          </div>
+          <FooterSocialLinks />
         </div>
         {[
           [
@@ -78,6 +84,9 @@ export default function Footer() {
             "About AgriStore",
             [
               "About Us",
+              "Our Promise",
+              "Partner With Us",
+              "Blogs & Farming Tips",
             ],
           ],
         ].map(([title, links]) => (
@@ -100,7 +109,7 @@ export default function Footer() {
                           : "/about"
                 }
               >
-                {t(label)}
+                {label}
               </Link>
             ))}
           </div>
@@ -112,15 +121,15 @@ export default function Footer() {
             <Link to="/app">
               <ResilientImage
                 src={asset("google-play")}
-                alt={t("Google Play app information")}
+                alt="Google Play app information"
               />
             </Link>
             <Link to="/app">
-              <ResilientImage src={asset("app-store")} alt={t("App Store app information")} />
+              <ResilientImage src={asset("app-store")} alt="App Store app information" />
             </Link>
           </div>
           <Link className="footer-contact" to="/support">
-            <Phone size={14} /> +91 8074790269
+            <Phone size={14} /> +91 8951841657
           </Link>
         </div>
       </div>

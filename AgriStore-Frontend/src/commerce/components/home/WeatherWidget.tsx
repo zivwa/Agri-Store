@@ -20,8 +20,7 @@ import {
 import { useHomeWeather } from "../../hooks/useHomeWeather";
 import { describeWeather, farmingOutlook } from "../../services/weather";
 import { homeCopy } from "../../data/homeCopy";
-import { localize } from "../../i18n/LanguageContext";
-import { useLanguage } from "../../../context/Language";
+import { localize, useLanguage } from "../../i18n/LanguageContext";
 const icons = {
   sun: Sun,
   moon: Moon,
