@@ -1,0 +1,8 @@
+{
+  "tool": "built-in image_gen",
+  "source": "catalog-hero.webp from user reference",
+  "asset": "catalog-hero-clean.webp",
+  "edit": "Removed Easy Returns panel; arranged the three remaining benefits evenly.",
+  "prompt": "Edit the supplied panoramic 1536×196 AgriStore catalog banner. Make one tightly localized change only: remove the entire Easy Returns benefit panel (the orange circular arrow icon, both words Easy Returns, its pale rounded background, and its adjacent divider). Redistribute the THREE remaining benefit panels evenly in the same central benefit area: Genuine Products, Pan-India Delivery, Expert Support. Preserve their orange icons and black typography. Keep ALL other pixels/composition as close to the original as possible: the exact Crop & Farming Inputs heading and supporting sentence on the left, tiny breadcrumb at the top left, the orange underline, wheat and green leaves, smiling farmer in red turban on the right, farm house, trees, fields and tractor, the cream background and the original wide panoramic framing. Do not change any wording beyond removing Easy Returns, do not add anything, do not crop any existing content, and do not add margins or vertical padding. Output a clean sharp wide banner at the original 1536×196 aspect ratio.",
+  "postprocessing": "Cropped the generated white top/bottom padding to the banner artwork; exported high-quality WebP."
+}
