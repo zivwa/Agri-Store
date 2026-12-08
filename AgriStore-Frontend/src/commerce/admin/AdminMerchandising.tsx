@@ -1,5 +1,5 @@
 import type { Brand } from "./AdminBrands";
-import { defaultStages, editableStages } from "../../lib/crop-stages";
+import { kitStagesFor } from "../../lib/crop-stages";
 import { PlacementFields } from "../../components/PlacementFields";
 import {
   completePlacement,
@@ -128,10 +128,7 @@ export function ProductEditor({
   const [uploadingImage, setUploadingImage] = useState("");
   const imageFolder = details.imageFolder ?? "";
   const kitCrop = crops.find((crop) => crop.slug === placement.crop);
-  const kitCropStages = kitCrop ? editableStages(kitCrop) : [];
-  const kitStages = kitCrop && kitCrop.stages == null && kitCropStages.length === 0
-    ? defaultStages
-    : kitCropStages;
+  const kitStages = kitCrop ? kitStagesFor(kitCrop) : [];
   const kitPests = pestsFor(placement.crop, pests);
   const uploadedNewImages = p.imageUrls.some((url) => !initial.imageUrls.includes(url));
   function changePlacement(next: Placement) {
@@ -301,9 +298,9 @@ export function ProductEditor({
       setImageError("Maximum 12 images per product.");
       return;
     }
-    const invalid = files.find((file) => !file.size || file.size > 5 * 1024 * 1024);
+    const invalid = files.find((file) => !file.size);
     if (invalid) {
-      setImageError(`${invalid.name} must be a nonempty image up to 5 MB.`);
+      setImageError(`${invalid.name} must be a nonempty image.`);
       return;
     }
     setPendingImages((current) => [...current, ...files]);
@@ -312,6 +309,7 @@ export function ProductEditor({
     const data = new FormData();
     data.append("file", file);
     const response = await api.post<unknown>("/admin/media", data, {
+      timeout: 0,
       params: {
         section: placement.section,
         type: placement.type,
@@ -593,7 +591,7 @@ export function ProductEditor({
           </label>
 
           <label className="merch-upload">
-            Upload PNG, JPEG or WebP (5 MB each)
+            Upload PNG, JPEG or WebP
             <input
               type="file"
               disabled={busy}

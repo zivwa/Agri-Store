@@ -120,11 +120,13 @@ class LocalCommerceIntegrationTest {
   assertTrue(path.startsWith("Pest control/Rice/Stem borer/sample-product/"));
   mvc.perform(get("/api/v1/media/asset").param("path",path))
    .andExpect(status().isOk()).andExpect(content().bytes(png));
-  var category=call(multipart("/api/v1/admin/media").file(file).header("Authorization",authorization)
+  byte[] largeImage=java.util.Arrays.copyOf(png,7*1024*1024);
+  var largeFile=new org.springframework.mock.web.MockMultipartFile("file","large.png","image/png",largeImage);
+  var category=call(multipart("/api/v1/admin/media").file(largeFile).header("Authorization",authorization)
    .param("section","categories").param("type","fungicides").param("product","fungicides123"),200);
   String categoryPath=java.net.URLDecoder.decode(category.get("url").asText().split("path=",2)[1],java.nio.charset.StandardCharsets.UTF_8);
   assertTrue(categoryPath.startsWith("Categories/Fungicides/fungicides123/"));
-  mvc.perform(get("/api/v1/media/asset").param("path",categoryPath)).andExpect(status().isOk());
+  mvc.perform(get("/api/v1/media/asset").param("path",categoryPath)).andExpect(status().isOk()).andExpect(content().bytes(largeImage));
   var kit=call(multipart("/api/v1/admin/media").file(file).header("Authorization",authorization)
    .param("section","kits").param("crop","rice").param("stage","germination-seedling").param("product","rice-kit"),200);
   String kitPath=java.net.URLDecoder.decode(kit.get("url").asText().split("path=",2)[1],java.nio.charset.StandardCharsets.UTF_8);

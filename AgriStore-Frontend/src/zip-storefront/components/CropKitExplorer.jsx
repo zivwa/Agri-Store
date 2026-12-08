@@ -10,9 +10,10 @@ import {
   Headphones,
   ArrowRight,
 } from "lucide-react";
-import { kitCrops, kitGuides, getKitSelection } from "../crop-kit-data";
+import { ResilientImage } from "../../components/ResilientImage";
+import { kitGuides, getKitSelection } from "../crop-kit-data";
 
-export default function CropKitExplorer({ renderProduct, getProducts, onAskExpert }) {
+export default function CropKitExplorer({ crops, ready, renderProduct, getProducts, onAskExpert }) {
   const [params, setParams] = useSearchParams();
   const {
     crop,
@@ -22,8 +23,8 @@ export default function CropKitExplorer({ renderProduct, getProducts, onAskExper
     diseases,
     issueId,
     issue,
-  } = getKitSelection(params);
-  const products = getProducts(crop, currentStage);
+  } = getKitSelection(params, crops);
+  const products = currentStage ? getProducts(crop, currentStage) : [];
   const timeline = useRef(null);
   useEffect(() => {
     const track = timeline.current;
@@ -38,7 +39,8 @@ export default function CropKitExplorer({ renderProduct, getProducts, onAskExper
       scroller.scrollLeft =
         selected.offsetLeft - (scroller.clientWidth - selected.offsetWidth) / 2;
     }
-  }, [crop.name, index]);
+  }, [crop?.id, currentStage?.id, index]);
+  if (!crop) return <p role="status">{ready ? "No crops are available yet." : "Loading crops…"}</p>;
   function update(changes) {
     const next = new URLSearchParams(params);
     for (const [key, value] of Object.entries(changes))
@@ -101,15 +103,15 @@ export default function CropKitExplorer({ renderProduct, getProducts, onAskExper
           role="group"
           aria-label="Choose your crop"
         >
-          {kitCrops.map((c) => (
+          {crops.map((c) => (
             <button
               type="button"
-              key={c.name}
+              key={c.id}
               className={`pest-crop-option ${c.name === crop.name ? "is-selected" : ""}`}
               aria-pressed={crop.name === c.name}
-              onClick={() => update({ crop: c.name, stage: null, issue: null })}
+              onClick={() => update({ crop: c.slug, stage: null, issue: null })}
             >
-              <img src={c.image} alt="" />
+              <ResilientImage src={c.image} alt="" />
               {c.name === crop.name && (
                 <span className="pest-check">
                   <Check size={12} />
@@ -120,6 +122,7 @@ export default function CropKitExplorer({ renderProduct, getProducts, onAskExper
           ))}
         </div>
       </section>
+      {!currentStage ? <p role="status">No growth stages have been added for {crop.name} yet.</p> : <>
       <section
         className="crop-kit-timeline-panel panel"
         aria-label={`${crop.name} growth stages`}
@@ -140,11 +143,11 @@ export default function CropKitExplorer({ renderProduct, getProducts, onAskExper
                 className={`crop-kit-stage ${i === index ? "is-selected" : ""} ${i > 4 ? "is-ripe" : ""}`}
                 onClick={() => update({ stage: s.id, issue: null })}
               >
-                <Icon
+                {s.image ? <ResilientImage src={s.image} width={38} height={38} alt="" /> : <Icon
                   className="crop-kit-stage-icon"
                   size={38}
                   strokeWidth={1.7}
-                />
+                />}
                 {index === i && (
                   <span className="pest-check">
                     <Check size={12} />
@@ -271,6 +274,7 @@ export default function CropKitExplorer({ renderProduct, getProducts, onAskExper
           </div>
         )}
       </section>
+      </>}
     </>
   );
 }

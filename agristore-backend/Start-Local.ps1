@@ -3,7 +3,7 @@ Push-Location $PSScriptRoot
 try {
     $jar = "target/agristore-backend-0.1.0.jar"
     if (!(Test-Path -LiteralPath $jar)) {
-        throw "Build the backend with mvn package using JDK 21 before starting it."
+        throw "Build the backend with mvn package using JDK 25 before starting it."
     }
 
     $env:PORT = "8081"
@@ -32,7 +32,8 @@ try {
     }
 
     Write-Host "AgriStore local API at http://127.0.0.1:8081/api/v1"
-    java.exe -jar $jar --logging.level.org.springframework.boot.autoconfigure.security=ERROR
+    $java = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME "bin\java.exe" } else { "java.exe" }
+    & $java -jar $jar --logging.level.org.springframework.boot.autoconfigure.security=ERROR
 } finally {
     Pop-Location
 }

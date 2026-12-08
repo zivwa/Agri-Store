@@ -1,3 +1,6 @@
+import { kitStagesFor, referenceTimeline } from "../lib/crop-stages";
+import { cropKey } from "../lib/placement";
+import { resolveMediaUrl } from "../commerce/services/api";
 import { pestCrops, pestGuides } from "./pest-data";
 
 const stage = (name, phase) => ({
@@ -204,45 +207,41 @@ export const kitGuides = {
     stages: ["Seedling", "Vegetative", "Flowering", "Fruiting"],
   },
 };
-const kitProducts = {
-  Seedling: [],
-  Vegetative: ["nutrition-kit", "growth-kit", "organic-kit"],
-  Flowering: ["nutrition-kit", "growth-kit"],
-  Fruiting: ["nutrition-kit", "organic-kit"],
-  Harvest: [],
-};
-
-export function getKitSelection(params) {
-  const requestedCrop = params.get("crop")?.toLowerCase();
-  const crop =
-    kitCrops.find(
-      (c) =>
-        c.name.toLowerCase() ===
-        (requestedCrop === "paddy" ? "rice" : requestedCrop),
-    ) || kitCrops[0];
-  const index = Math.max(
-    0,
-    crop.stages.findIndex((s) => s.id === params.get("stage")),
-  );
-  const currentStage = crop.stages[index];
-  const matches = (id) => kitGuides[id].stages.includes(currentStage.phase);
-  const pests =
-    crop.name === "Rice" && currentStage.phase === "Seedling"
-      ? ["stem-borer", "leaf-folder"]
-      : crop.pests.filter(matches);
-  const diseases = crop.diseases.filter(matches);
-  const available = [...pests, ...diseases];
-  const issueId = available.includes(params.get("issue"))
-    ? params.get("issue")
-    : available[0];
+export function managedKitCrop(record) {
+  const reference = kitCrops.find((item) => cropKey(item.name) === cropKey(record.slug));
+  const timeline = referenceTimeline(record.slug);
+  let endDay = 0;
+  const stages = kitStagesFor(record).map((item) => {
+    const startDay = endDay + 1;
+    endDay += item.days ?? 0;
+    const phase = reference?.stages.find((s) => cropKey(s.name) === cropKey(item.name))?.phase
+      ?? timeline?.find((s) => s.id === item.id)?.catalogueStage ?? item.name;
+    return {
+      ...item,
+      phase,
+      days: item.days ? `${startDay}–${endDay} days` : "",
+      image: record.stages && resolveMediaUrl(item.imageUrl),
+    };
+  });
   return {
-    crop,
-    currentStage,
-    index,
-    pests,
-    diseases,
-    issueId,
-    issue: kitGuides[issueId],
-    products: kitProducts[currentStage.phase] || [],
+    ...record,
+    stages,
+    image: resolveMediaUrl(record.imageUrl) || reference?.image,
+    pests: reference?.pests ?? [],
+    diseases: reference?.diseases ?? [],
   };
+}
+
+export function getKitSelection(params, crops) {
+  const requested = cropKey(params.get("crop") || "Rice");
+  const crop = crops.find((item) => [item.slug, item.name].some((key) => cropKey(key) === requested)) ?? crops[0];
+  const index = Math.max(0, crop?.stages.findIndex((s) => s.id === params.get("stage")) ?? 0);
+  const currentStage = crop?.stages[index];
+  const phase = currentStage?.phase === "Germination" ? "Seedling" : currentStage?.phase;
+  const matches = (id) => kitGuides[id]?.stages.includes(phase);
+  const pests = (crop?.pests ?? []).filter(matches);
+  const diseases = (crop?.diseases ?? []).filter(matches);
+  const available = [...pests, ...diseases];
+  const issueId = available.includes(params.get("issue")) ? params.get("issue") : available[0];
+  return { crop, currentStage, index, pests, diseases, issueId, issue: kitGuides[issueId] };
 }

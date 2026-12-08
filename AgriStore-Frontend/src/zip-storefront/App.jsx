@@ -63,6 +63,7 @@ import {
 } from "lucide-react";
 import HeroCarousel from "./components/HeroCarousel";
 import PestExplorer from "./components/PestExplorer";
+import { managedKitCrop } from "./crop-kit-data";
 import CropKitExplorer from "./components/CropKitExplorer";
 import FarmingAdviceBanner from "./components/FarmingAdviceBanner";
 import photoCredits from "../../public/storefront-assets/pests/sources.json";
@@ -1894,13 +1895,12 @@ function CropKitPage() {
       <Breadcrumb items={["Crop Kit"]} />
       <CropKitExplorer
         onAskExpert={() => setModal("expert")}
+        crops={catalogue.crops.map(managedKitCrop)}
+        ready={catalogue.careReady || catalogue.ready}
         getProducts={(crop, stage) => products.filter((product) => {
-          if (!matchesPlacement(product.record, { section: "kits", crop: crop.name })) return false;
+          if (!matchesPlacement(product.record, { section: "kits", crop: crop.slug })) return false;
           const savedStage = product.details?.cropStageId;
-          if (!savedStage) return matchesStage(product, stage.phase);
-          return savedStage === stage.id || catalogue.crops.some((entry) =>
-            matchesPlacement(product.record, { crop: entry.slug }) &&
-            entry.stages?.some((item) => item.id === savedStage && item.name.toLowerCase() === stage.name.toLowerCase()));
+          return savedStage ? savedStage === stage.id : matchesStage(product, stage.phase);
         })}
         renderProduct={(product) => <ProductCard product={product} vertical />}
       />

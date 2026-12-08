@@ -34,6 +34,11 @@ export function editableStages(crop: {
   }));
 }
 
+export function kitStagesFor(crop: Parameters<typeof editableStages>[0]) {
+  const stages = editableStages(crop);
+  return crop.stages == null && stages.length === 0 ? defaultStages : stages;
+}
+
 // The crop timeline and field guide use different names for some stages.
 export const fieldGuideStages: Partial<
   Record<string, Partial<Record<string, string[]>>>

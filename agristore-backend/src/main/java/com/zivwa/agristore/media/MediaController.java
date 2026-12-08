@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import java.io.IOException;
+import java.io.BufferedInputStream;
+import java.nio.channels.Channels;
+import org.springframework.core.io.InputStreamResource;
 import java.nio.file.*;
 import java.util.*;
 
@@ -187,24 +190,34 @@ public class MediaController {
   @RequestParam(defaultValue="") String crop, @RequestParam(defaultValue="") String pest,
   @RequestParam(defaultValue="") String product, @RequestParam(defaultValue="") String stage) throws IOException {
   String directory = section.isBlank() ? "" : productMediaDirectory(section, type, crop, pest, product, stage);
-  if(file.isEmpty()||file.getSize()>5*1024*1024)throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"Image must be 1 byte to 5 MB");
-  byte[] bytes=file.getBytes();
-  String extension=imageExtension(bytes);
+  boolean productImage = PRODUCT_FOLDERS.containsKey(section);
+  if(file.isEmpty())throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"Choose a nonempty image");
+  if(!productImage && file.getSize()>5*1024*1024)throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"Choose an image up to 5 MB");
+  try(var input=new BufferedInputStream(file.getInputStream())) {
+  input.mark(12);
+  String extension=imageExtension(input.readNBytes(12));
+  input.reset();
   String mime=imageContentType(extension);
   String filename=UUID.randomUUID()+"."+extension;
   String objectName = directory.isEmpty() ? "media/" + filename : directory + "/" + filename;
   if(store.firebaseMode){
-   try{bucket().create(objectName,bytes,mime);}
+   try{
+    if(productImage) bucket().create(objectName,input,mime);
+    else bucket().create(objectName,input.readAllBytes(),mime);
+   }
    catch(StorageException e){throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Firebase Storage upload failed",e);}
   }else{
    Path destination = media.resolve(directory.isEmpty() ? filename : objectName).normalize();
    if (!destination.startsWith(media)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid upload location");
    Files.createDirectories(destination.getParent());
-   Files.write(destination,bytes,StandardOpenOption.CREATE_NEW);
+   try(var output=Files.newOutputStream(destination,StandardOpenOption.CREATE_NEW)){
+    try { input.transferTo(output); } catch(IOException e) { output.close(); Files.deleteIfExists(destination); throw e; }
+   }
   }
   String url = directory.isEmpty() ? "/api/v1/media/" + filename :
    "/api/v1/media/asset?path=" + java.net.URLEncoder.encode(objectName,java.nio.charset.StandardCharsets.UTF_8);
   return Map.of("url",url,"contentType",mime);
+  }
  }
  private static final Map<String,String> PRODUCT_FOLDERS = Map.of(
   "pest","pest-control","kits","crop-kits","categories","categories","store","store",
@@ -273,7 +286,7 @@ public class MediaController {
   return ResponseEntity.ok().contentType(type).cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(30))).body(bytes);
  }
  /** Backward compatibility for existing catalog image links saved as /media/asset?path=Categories/... */
- @GetMapping(value="/media/asset",params="path") public ResponseEntity<byte[]> legacyMediaAsset(@RequestParam String path) throws IOException {
+ @GetMapping(value="/media/asset",params="path") public ResponseEntity<InputStreamResource> legacyMediaAsset(@RequestParam String path) throws IOException {
   String objectName=path==null?"":path.trim().replace('\\','/');
   if(objectName.isBlank()||objectName.length()>1024||objectName.startsWith("/")||objectName.indexOf('\0')>=0)throw new ResponseStatusException(HttpStatus.NOT_FOUND);
   String[] segments=objectName.split("/",-1);
@@ -292,18 +305,18 @@ public class MediaController {
   }
   if((!knownImageFolder && !productImage && !dealImage && !bannerImage)||objectName.chars().anyMatch(Character::isISOControl)||!objectName.matches("(?i).+\\.(png|jpe?g|webp|gif|avif)"))throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 
-  byte[] bytes;String storedType=null;
+  InputStreamResource body;long length;String storedType=null;
   if(store.firebaseMode){
-   try{Blob blob=bucket().get(objectName);if(blob==null)throw new ResponseStatusException(HttpStatus.NOT_FOUND);bytes=blob.getContent();storedType=blob.getContentType();}
+   try{Blob blob=bucket().get(objectName);if(blob==null)throw new ResponseStatusException(HttpStatus.NOT_FOUND);body=new InputStreamResource(() -> Channels.newInputStream(blob.reader()));length=blob.getSize();storedType=blob.getContentType();}
    catch(StorageException e){throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Firebase Storage image read failed",e);}
   }else{
    Path file=media.resolve(objectName).normalize();
    if(!file.startsWith(media)||!Files.isRegularFile(file))throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-   bytes=Files.readAllBytes(file);
+   length=Files.size(file);body=new InputStreamResource(() -> Files.newInputStream(file));
   }
   MediaType type;
   try{type=storedType==null||storedType.isBlank()?MediaTypeFactory.getMediaType(objectName).orElse(MediaType.APPLICATION_OCTET_STREAM):MediaType.parseMediaType(storedType);}
   catch(IllegalArgumentException e){type=MediaTypeFactory.getMediaType(objectName).orElse(MediaType.APPLICATION_OCTET_STREAM);}
-  return ResponseEntity.ok().contentType(type).cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(30))).body(bytes);
+  return ResponseEntity.ok().contentType(type).contentLength(length).cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(30))).body(body);
  }
 }

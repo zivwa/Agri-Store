@@ -1,6 +1,6 @@
 # Run AgriStore
 
-Run these PowerShell commands from the repository root. Local development uses Node.js 22.18 or newer, JDK 21, and Maven.
+Run these PowerShell commands from the repository root. Local development uses Node.js 22.18 or newer, JDK 25, and Maven.
 
 ## Local development
 
