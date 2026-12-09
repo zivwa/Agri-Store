@@ -1,15 +1,14 @@
 **
 !Dockerfile
-!AgriStore-Frontend/
-!AgriStore-Frontend/package.json
-!AgriStore-Frontend/package-lock.json
-!AgriStore-Frontend/index.html
-!AgriStore-Frontend/tsconfig.json
-!AgriStore-Frontend/vite.config.ts
-!AgriStore-Frontend/src/
-!AgriStore-Frontend/src/**
-!AgriStore-Frontend/public/
-!AgriStore-Frontend/public/**
+!AgriStore Frontend/
+!AgriStore Frontend/package.json
+!AgriStore Frontend/package-lock.json
+!AgriStore Frontend/index.html
+!AgriStore Frontend/vite.config.js
+!AgriStore Frontend/src/
+!AgriStore Frontend/src/**
+!AgriStore Frontend/public/
+!AgriStore Frontend/public/**
 !agristore-backend/
 !agristore-backend/pom.xml
 !agristore-backend/src/

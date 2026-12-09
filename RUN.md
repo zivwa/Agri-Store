@@ -1,6 +1,6 @@
 # Run AgriStore
 
-Run these PowerShell commands from the repository root. Local development uses Node.js 22.18 or newer, JDK 25, and Maven.
+Run these PowerShell commands from the repository root. Local development uses Node.js 22.18 or newer, JDK 21, and Maven.
 
 ## Local development
 
@@ -16,11 +16,11 @@ Use `agristore-backend/data/firebase-service-account.json` for the local service
 Start Vite in a second terminal.
 
 ```powershell
-npm.cmd --prefix AgriStore-Frontend ci
-npm.cmd --prefix AgriStore-Frontend run dev -- --port 5173 --strictPort
+npm.cmd --prefix "AgriStore Frontend" ci
+npm.cmd --prefix "AgriStore Frontend" run dev -- --port 5173 --strictPort
 ```
 
-Set these values in `AgriStore-Frontend/.env.local` using the Firebase Web App configuration.
+Set these values in `AgriStore Frontend/.env.local` using the Firebase Web App configuration.
 
 ```dotenv
 VITE_API_BASE_URL=/api/v1
@@ -38,7 +38,7 @@ VITE_FIREBASE_APP_ID=<Firebase Web App ID>
 Start Docker Desktop in Linux container mode. These commands read the public Firebase Web App settings from your existing frontend configuration and mount the service account at runtime.
 
 ```powershell
-Get-Content .\AgriStore-Frontend\.env.local | ForEach-Object {
+Get-Content '.\AgriStore Frontend\.env.local' | ForEach-Object {
     if ($_ -match '^(VITE_FIREBASE_(API_KEY|AUTH_DOMAIN|PROJECT_ID|APP_ID))=(.+)$') {
         [Environment]::SetEnvironmentVariable($Matches[1], $Matches[3].Trim())
     }
