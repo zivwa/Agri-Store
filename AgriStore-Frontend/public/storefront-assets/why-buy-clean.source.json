@@ -1,8 +1,0 @@
-{
-  "tool": "built-in image_gen",
-  "useCase": "precise-object-edit",
-  "source": "D:/farmer/public/assets/why-buy.webp",
-  "generatedPath": "C:/Users/vamsh/.codex/generated_images/01a23774-da59-7412-a55a-ed3fc033d8f1/exec-65c8b805-01f2-470d-b6b4-07242d609426.png",
-  "asset": "D:/farmer/public/assets/why-buy-clean.webp",
-  "prompt": "Use case: precise-object-edit. Edit target: supplied AgriStore cream Why Buy card. Remove the orange circular returns icon and the entire text Easy Returns & Replacements from the card. Keep the heading Why Buy from AgriStore?, the shield and 100% Genuine & Branded Products, the truck and Pan-India Delivery, and the headphones and Agri Expert Support. Reflow those THREE remaining benefits evenly beneath the heading so no empty third row remains. Preserve the cream background, orange icons, black bold typography, thin rounded beige border, and the green illustrated farmhouse, trees, shrubs and crop fields on the right. Keep all art inside the card. Restore clear sharp detail from the small source, suitable for a high-definition website banner. Same approximately 2.5:1 wide composition. No extra claims, no other words, no navigation elements. If a taller output canvas is needed, put the complete 2.5:1 card centered vertically in a single strip with pure white padding outside the card above and below; never crop the card or any text."
-}
