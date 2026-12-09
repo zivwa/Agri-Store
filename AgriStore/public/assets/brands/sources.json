@@ -1,0 +1,82 @@
+{
+  "bayer.svg": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/Logo_Bayer.svg",
+    "bytes": 7403,
+    "size": "vector"
+  },
+  "syngenta.svg": {
+    "url": "https://www.syngenta.com/themes/custom/themekit/logo.svg",
+    "bytes": 3630,
+    "size": "vector"
+  },
+  "fmc.svg": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/FMC_Corporation_logo.svg",
+    "bytes": 30141,
+    "size": "vector"
+  },
+  "pi.png": {
+    "url": "https://www.piindustries.com/wp-content/uploads/2026/01/PI-logo-RGB-scaled-1.png",
+    "bytes": 111396,
+    "size": [
+      2560,
+      2511
+    ]
+  },
+  "iffco.svg": {
+    "url": "https://www.iffco.in/assets/images/main-logo.svg",
+    "bytes": 30672,
+    "size": "vector"
+  },
+  "coromandel.png": {
+    "url": "https://www.coromandel.biz/wp-content/uploads/2025/04/CIL-logo.png",
+    "bytes": 24595,
+    "size": [
+      2917,
+      1250
+    ]
+  },
+  "rallis.png": {
+    "url": "https://www.rallis.com/assets/img/logo/RallisLogo-white.png",
+    "bytes": 6190,
+    "size": [
+      117,
+      76
+    ]
+  },
+  "sumitomo.svg": {
+    "url": "https://sumichem.co.in/images/logo-sumitomo.svg?v=1.0",
+    "bytes": 44928,
+    "size": "vector"
+  },
+  "original-upl-symbol.svg": {
+    "url": "https://logosandtypes.com/wp-content/uploads/2020/08/upl.svg",
+    "bytes": 577,
+    "size": "vector"
+  },
+  "original-tata.png": {
+    "url": "https://www.rallis.com/assets/img/logo/tata_logo.png",
+    "bytes": 1104,
+    "size": [
+      61,
+      55
+    ]
+  },
+  "upl.png": {
+    "url": "https://images.seeklogo.com/logo-png/38/1/upl-united-phosphorus-limited-logo-png_seeklogo-386964.png",
+    "bytes": 14865,
+    "size": [
+      600,
+      600
+    ]
+  },
+  "tata.svg": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Tata_logo.svg",
+    "bytes": 2656,
+    "size": "vector"
+  },
+  "rallis.svg": {
+    "url": "https://vectorseek.com/wp-content/uploads/2023/09/Rallis-India-Limited-Logo-Vector.zip",
+    "bytes": 67864,
+    "size": "vector"
+  }
+}

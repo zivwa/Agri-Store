@@ -6,7 +6,7 @@ Push-Location $PSScriptRoot
 try {
     $jar = "target/agristore-backend-0.1.0.jar"
     if (!(Test-Path -LiteralPath $jar)) {
-        throw "Build the backend with mvn package using JDK 25 before starting it."
+        throw "Build the backend with mvn package using JDK 21 before starting it."
     }
 
     if (!$env:GOOGLE_APPLICATION_CREDENTIALS) {
@@ -24,8 +24,7 @@ try {
     $env:TEST_PAYMENTS = "false"
     $env:SEED_STOREFRONT = "false"
 
-    $java = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME "bin\java.exe" } else { "java.exe" }
-    & $java -jar $jar --logging.level.org.springframework.boot.autoconfigure.security=ERROR
+    java.exe -jar $jar --logging.level.org.springframework.boot.autoconfigure.security=ERROR
     exit $LASTEXITCODE
 } finally {
     Pop-Location

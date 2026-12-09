@@ -10,7 +10,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.ListUsersPage;
 import com.google.firebase.auth.UserRecord;
-import com.zivwa.agristore.persistence.CloudPersistence;
+import com.zivwa.agristore.api.CloudPersistence;
 import java.util.Map;
 
 /** Explicit operator action; removes only a verified administrator account. */

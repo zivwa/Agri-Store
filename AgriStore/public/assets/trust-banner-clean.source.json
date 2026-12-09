@@ -1,0 +1,9 @@
+{
+  "tool": "built-in image_gen",
+  "useCase": "precise-object-edit",
+  "source": "D:/farmer/public/assets/trust-banner.webp",
+  "generatedPath": "C:/Users/vamsh/.codex/generated_images/01a23774-da59-7412-a55a-ed3fc033d8f1/exec-fc71dc68-c452-4970-a6e1-82b288e5cef0.png",
+  "asset": "D:/farmer/public/assets/trust-banner-clean.webp",
+  "prompt": "Use case: precise-object-edit. Edit target: this exact cream-and-green ultra-wide AgriStore trust banner. Completely remove the orange checkmark and the words Easy Returns & Replacements from the middle of the right-hand list. Preserve the heading Why Farmers Trust AgriStore? in bold black italic, the smiling Indian farmer wearing a red turban and white kurta on the left, the green tractor on the right, the green farm, trees and blue sky illustration, the orange checkmark style, and the green/golden sweeping trim at the bottom. Keep exactly these five benefits: Genuine & Branded Products; Pan-India Delivery; Expert Crop Support; Secure Payments; Farmer Friendly Platform. Keep the first three in a left text column and arrange the final two evenly in the right column under the heading, with balanced spacing after removing the returns line. No new wording or icons, no returns or replacement claim anywhere. Recreate clean high-definition typography and sharp illustration detail rather than enlarged blur. Preserve the original approximately 6:1 horizontal strip, with every original element inside its rounded border. If the output canvas must be taller, center the complete wide 6:1 banner strip on PURE WHITE padding above and below. No additional content outside the strip.",
+  "postprocess": "Removed only the white canvas padding above and below the generated wide banner; preserved the complete farmer, text and artwork. Saved as WebP."
+}

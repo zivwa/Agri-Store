@@ -1,0 +1,17 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "name": "farming-tips-seedling",
+      "prompt": "Photorealistic close-up for a farming website: a pair of weathered Indian farmer's hands gently cupping a small mound of rich dark soil with a fresh healthy green seedling growing from it. Two broad leaves, a small stem, natural realistic leaf veins and soil grains. Hands and plant fill the frame, plant toward upper center, blurred vibrant green farm in the background. Warm natural daylight, fresh hopeful mood, true photographic detail, landscape 4:3 composition. No faces, no text, no logos, no graphics or borders. High definition.",
+      "asset": "D:/farmer/public/assets/farming-tips-seedling.webp",
+      "generatedPath": "C:/Users/vamsh/.codex/generated_images/01a23774-da59-7412-a55a-ed3fc033d8f1/exec-cacc74a5-975f-4888-a296-925c0cf20798.png"
+    },
+    {
+      "name": "crop-kits-advice",
+      "prompt": "High-definition photorealistic agricultural crop care product still life, wide landscape 3:2. A large white agricultural-input bottle with a plain fresh green label and pale cap stands beside a smaller amber bottle with a green label and dark brown cap, positioned in the RIGHT two thirds of the composition. A few natural green leaves at their base. All labels completely blank without text, logos, writing or symbols. Soft out-of-focus pale sage green farm backdrop, left third quiet and dark deep teal green (#005451), soft warm daylight. This is the background photograph for a Crop Kits ecommerce promotion; no typography, no border, no UI, no extra products, no hands.",
+      "asset": "D:/farmer/public/assets/crop-kits-advice.webp",
+      "generatedPath": "C:/Users/vamsh/.codex/generated_images/01a23774-da59-7412-a55a-ed3fc033d8f1/exec-92c3ac19-4018-48e5-991b-a5474a6c7b00.png"
+    }
+  ]
+}

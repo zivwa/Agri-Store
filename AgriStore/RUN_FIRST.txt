@@ -1,0 +1,15 @@
+AGRISTORE - UPDATED WEBSITE
+
+Requirements: Node.js 22 or newer and npm.
+
+1. Extract this ZIP.
+2. Open a terminal inside the AgriStore folder.
+3. Run: npm install
+4. Run: npm run dev -- --port 5173
+5. Open http://localhost:5173
+
+Production build: npm run build
+Preview production build: npm run preview
+
+The latest source code, local images, fonts and production build are included.
+This is a frontend demonstration; cart and wishlist use browser localStorage.

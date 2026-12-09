@@ -1,7 +1,7 @@
 package com.zivwa.agristore;
 
 import com.google.cloud.firestore.Firestore;
-import com.zivwa.agristore.catalog.CatalogService;
+import com.zivwa.agristore.api.CatalogService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.web.server.ResponseStatusException;
