@@ -1,10 +1,10 @@
 FROM node:22-bookworm-slim AS frontend
 WORKDIR /build
-COPY ["AgriStore Frontend/package.json", "AgriStore Frontend/package-lock.json", "./"]
+COPY AgriStore-Frontend/package.json AgriStore-Frontend/package-lock.json ./
 RUN npm ci
-COPY ["AgriStore Frontend/index.html", "AgriStore Frontend/vite.config.js", "./"]
-COPY ["AgriStore Frontend/src", "./src"]
-COPY ["AgriStore Frontend/public", "./public"]
+COPY AgriStore-Frontend/index.html AgriStore-Frontend/tsconfig.json AgriStore-Frontend/vite.config.ts ./
+COPY AgriStore-Frontend/src ./src
+COPY AgriStore-Frontend/public ./public
 ARG VITE_FIREBASE_API_KEY
 ARG VITE_FIREBASE_AUTH_DOMAIN=agristore-dev.firebaseapp.com
 ARG VITE_FIREBASE_PROJECT_ID=agristore-dev

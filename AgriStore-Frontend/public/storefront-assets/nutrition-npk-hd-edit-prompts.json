@@ -1,0 +1,22 @@
+{
+  "tool": "built-in image_gen",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "format": "transparent PNG",
+  "edits": [
+    {
+      "name": "nutrition",
+      "prompt": "Use case: background-extraction. Make an HD category-tile cutout from ONLY the user-attached reference photo on the solid RED background. It contains a short green, white and red AGROMIN MAX pouch on the left and a taller yellow-gold FMC LEGEND cylindrical container with metal rim on the right. Ignore every website screenshot and the yellow-background NPK pouch photo. Remove the entire red background and isolate these exact two nutrition products together. Preserve the package shapes, left/right order, relative heights, labels, logos, colors and existing design. Enhance photographic clarity and sharpness for an ecommerce category card, but do not invent formulations, dosages, new label claims or other packaging text. Complete products centered, tight framing on transparent landscape 3:2 canvas with 5% margin. No surface, no props, no shadow, no glow, no colored background. Deliver a crisp high-resolution transparent PNG.",
+      "file": "nutrition-category-hd.png",
+      "source": "User-attached reference product photo"
+    },
+    {
+      "name": "npk",
+      "prompt": "Use case: background-extraction. Make an HD category-tile cutout from ONLY the user-attached reference photo on the solid bright YELLOW background with TWO FERTILIZER POUCHES: white and purple Coromandel GROMOR SPONTA pouch marked N:P:K 28:28:0 on the left, and a white/silver pouch with red circular dot emblem and red swooshes marked AgriSpray on the right. Ignore all website screenshots and the RED-background nutrition-product photo. Remove the whole yellow background. Preserve the two actual pouches, their shapes, proportions, left/right arrangement, visible logos, colors and packaging design. Increase photo clarity without inventing new text, formulations, product claims or dosages; keep fine unreadable microprint subtle. Complete products centered and tightly framed on transparent landscape 3:2 canvas with 5% margin. No surface, props, shadow, glow, added text or colored backdrop. Output a crisp HD transparent PNG for the N.P.K category tile.",
+      "file": "npk-category-hd.png",
+      "source": "User-attached reference product photo"
+    }
+  ]
+}
